@@ -1,0 +1,29 @@
+# Node dependencies
+node_modules/
+*/node_modules/
+
+# Production build
+dist/
+*/dist/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# OS generated files
+.DS_Store
+*/.DS_Store
+Thumbs.db
+
+# Vite / IDE
+.vite/
+*/.vite/
+.vscode/
+.idea/

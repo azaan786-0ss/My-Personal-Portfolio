@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-primary: #DAD7CD;
+  --surface-muted: #A3B18A;
+  --accent-primary: #588157;
+  --accent-hover: #3A5A40;
+  --text-primary: #344E41;
+  --screen-bg: #EFECE6;
+}
+
+html {
+  scroll-behavior: smooth;
+}
