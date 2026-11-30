@@ -50,7 +50,7 @@ export default function AboutSection() {
       <MonitorDisplay lastPressedKey={lastPressedKey} />
 
       {/* Enlarged Interactive 3D Keyboard (Defaults to Top View) */}
-      <div className="mx-auto mt-2 w-full max-w-5xl">
+      <div className="mx-auto mt-2 w-full max-w-6xl xl:max-w-7xl">
         <Keyboard3DCanvas
           activePreset={activePreset}
           pressedKeys={pressedKeys}

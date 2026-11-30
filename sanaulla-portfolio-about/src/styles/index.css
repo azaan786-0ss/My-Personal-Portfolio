@@ -14,3 +14,27 @@
 html {
   scroll-behavior: smooth;
 }
+
+/* Sleek custom scrollbar matching theme */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(88, 129, 87, 0.45) transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(163, 177, 138, 0.15);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(88, 129, 87, 0.45);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(58, 90, 64, 0.7);
+}
