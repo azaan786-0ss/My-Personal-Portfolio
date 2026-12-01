@@ -83,9 +83,9 @@ export default function Keyboard3DCanvas({
       const aspect = width / height;
       camera.aspect = aspect;
 
-      // Keep keyboard large & centered across desktop and mobile aspect ratios
-      const baseDistance = aspect < 1.8 ? 13.8 / Math.max(aspect * 0.62, 0.78) : 11.4;
-      camera.position.set(0, 0.4, baseDistance);
+      // Keep keyboard nicely framed across desktop, laptop, and mobile aspect ratios
+      const baseDistance = Math.max(8.4, 19.6 / Math.max(aspect, 0.5));
+      camera.position.set(0, 0.3, baseDistance);
       camera.lookAt(0, 0, 0);
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
@@ -191,7 +191,7 @@ export default function Keyboard3DCanvas({
       ref={containerRef}
       role="region"
       aria-label="Interactive 3D Keyboard highlighting FRONTEND keys"
-      className="h-[320px] w-full cursor-grab touch-none sm:h-[370px] md:h-[400px]"
+      className="h-[190px] w-full cursor-grab touch-none sm:h-[210px] md:h-[clamp(180px,24dvh,250px)]"
     />
   );
 }
