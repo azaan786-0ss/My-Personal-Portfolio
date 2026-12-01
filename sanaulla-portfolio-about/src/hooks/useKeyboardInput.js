@@ -6,8 +6,10 @@ import { playKeyClickSound } from "../utils/sound";
  * Listens for physical A-Z keyboard presses and syncs them with
  * the 3D keyboard state and monitor readout.
  */
-export function useKeyboardInput({ onKeyPress, onKeyRelease }) {
+export function useKeyboardInput({ onKeyPress, onKeyRelease, enabled = true }) {
   useEffect(() => {
+    if (!enabled) return;
+
     const handleKeyDown = (event) => {
       if (event.repeat) return;
       const key = event.key.toUpperCase();
@@ -31,5 +33,5 @@ export function useKeyboardInput({ onKeyPress, onKeyRelease }) {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
     };
-  }, [onKeyPress, onKeyRelease]);
+  }, [onKeyPress, onKeyRelease, enabled]);
 }
