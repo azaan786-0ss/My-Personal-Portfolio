@@ -15,6 +15,18 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Hide browser page scrollbar while preserving scroll-to-focus interaction */
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;

@@ -191,7 +191,7 @@ export default function Keyboard3DCanvas({
       ref={containerRef}
       role="region"
       aria-label="Interactive 3D Keyboard highlighting FRONTEND keys"
-      className="h-[190px] w-full cursor-grab touch-none sm:h-[210px] md:h-[clamp(180px,24dvh,250px)]"
+      className="h-[175px] w-full cursor-grab touch-none sm:h-[195px] md:h-[clamp(165px,22dvh,220px)]"
     />
   );
 }

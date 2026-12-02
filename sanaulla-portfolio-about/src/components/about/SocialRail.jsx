@@ -1,4 +1,4 @@
-import { FileText, Github, Linkedin, Mail, User } from "lucide-react";
+import { Download, FileText, Github, Linkedin, Mail, User } from "lucide-react";
 
 const ICON_MAP = {
   github: Github,
@@ -6,54 +6,58 @@ const ICON_MAP = {
   email: Mail,
 };
 
+const RAIL_BTN_BASE =
+  "flex h-9 w-9 items-center justify-center rounded-xl border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-pine-teal";
+
 export default function SocialRail({
   socials,
+  resumeUrl,
   activeTab = "overview",
   onSelectTab,
 }) {
   return (
     <aside
       aria-label="Navigation options and social links"
-      className="flex flex-row items-center justify-center gap-2.5 md:flex-col md:border-l md:border-dry-sage/40 md:pl-7"
+      className="flex flex-row items-center justify-center gap-1.5 rounded-2xl border border-[#141E19]/10 bg-[#F3F1EB]/90 p-1.5 shadow-xs md:flex-col"
     >
       {/* Option switchers on the right side */}
       {onSelectTab && (
         <>
-          <div className="flex flex-row gap-2 md:flex-col">
+          <div className="flex flex-row gap-1.5 md:flex-col">
             <button
               type="button"
               onClick={() => onSelectTab("overview")}
               title="Overview (Main Screen)"
               aria-label="Overview Screen"
               className={[
-                "flex h-11 w-11 items-center justify-center rounded-xl border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-pine-teal",
+                RAIL_BTN_BASE,
                 activeTab === "overview"
-                  ? "border-fern bg-fern text-screen-bg shadow-sm"
-                  : "border-dry-sage/50 bg-dust-grey/40 text-pine-teal hover:border-fern hover:text-fern",
+                  ? "border-fern bg-fern text-[#FAF9F6] shadow-sm"
+                  : "border-transparent bg-transparent text-[#3D4C44] hover:border-[#141E19]/12 hover:bg-white hover:text-[#141E19]",
               ].join(" ")}
             >
-              <User className="h-5 w-5" />
+              <User className="h-4 w-4" />
             </button>
 
             <button
               type="button"
               onClick={() => onSelectTab("about")}
-              title="About Me & Stats"
-              aria-label="About Me & Stats Screen"
+              title="About Me Story"
+              aria-label="About Me Story"
               className={[
-                "flex h-11 w-11 items-center justify-center rounded-xl border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-pine-teal",
+                RAIL_BTN_BASE,
                 activeTab === "about"
-                  ? "border-fern bg-fern text-screen-bg shadow-sm"
-                  : "border-dry-sage/50 bg-dust-grey/40 text-pine-teal hover:border-fern hover:text-fern",
+                  ? "border-fern bg-fern text-[#FAF9F6] shadow-sm"
+                  : "border-transparent bg-transparent text-[#3D4C44] hover:border-[#141E19]/12 hover:bg-white hover:text-[#141E19]",
               ].join(" ")}
             >
-              <FileText className="h-5 w-5" />
+              <FileText className="h-4 w-4" />
             </button>
           </div>
 
           <div
             aria-hidden="true"
-            className="h-6 w-px bg-dry-sage/40 md:h-px md:w-8 my-1"
+            className="h-5 w-px bg-[#141E19]/12 md:h-px md:w-6 my-0.5"
           />
         </>
       )}
@@ -71,12 +75,25 @@ export default function SocialRail({
             rel={id === "email" ? undefined : "noreferrer"}
             aria-label={label}
             title={label}
-            className="flex h-11 w-11 items-center justify-center rounded-xl border border-dry-sage/50 bg-dust-grey/40 text-pine-teal transition-all duration-200 hover:-translate-y-0.5 hover:border-fern hover:bg-fern hover:text-screen-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-pine-teal"
+            className={`${RAIL_BTN_BASE} border-transparent bg-transparent text-[#3D4C44] hover:-translate-y-0.5 hover:border-fern/40 hover:bg-fern hover:text-[#FAF9F6]`}
           >
-            <Icon className="h-5 w-5" />
+            <Icon className="h-4 w-4" />
           </a>
         );
       })}
+
+      {/* Download Resume Icon */}
+      {resumeUrl && (
+        <a
+          href={resumeUrl}
+          download
+          aria-label="Download Resume"
+          title="Download Resume"
+          className={`${RAIL_BTN_BASE} border-transparent bg-transparent text-[#3D4C44] hover:-translate-y-0.5 hover:border-fern/40 hover:bg-fern hover:text-[#FAF9F6]`}
+        >
+          <Download className="h-4 w-4" />
+        </a>
+      )}
     </aside>
   );
 }
