@@ -74,9 +74,9 @@ export default function TypewriterParagraphs({
   });
 
   return (
-    <div className="relative rounded-2xl border border-dry-sage/40 bg-dust-grey/25 p-4 sm:p-6 shadow-inner">
+    <div className="relative rounded-2xl border border-[#141E19]/10 bg-[#F4F2EC]/80 p-4 sm:p-5">
       {/* Stream header with Skip / Replay */}
-      <div className="mb-3.5 flex items-center justify-between border-b border-dry-sage/35 pb-2 text-[11px] font-mono text-pine-teal/70">
+      <div className="mb-3 flex items-center justify-between border-b border-[#141E19]/10 pb-2 text-[11px] font-mono text-[#5B6B62]">
         <div className="flex items-center gap-2">
           <span className={`h-2 w-2 rounded-full ${isFinished ? "bg-fern" : "bg-fern animate-ping"}`} />
           <span>{isFinished ? "STREAM COMPLETED" : "TYPING STREAM..."}</span>
@@ -87,7 +87,7 @@ export default function TypewriterParagraphs({
             <button
               type="button"
               onClick={skipAnimation}
-              className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-xs font-medium text-hunter-green hover:bg-dry-sage/30 transition-colors"
+              className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-xs font-medium text-hunter-green hover:bg-dry-sage/25 transition-colors"
               title="Skip typing animation"
             >
               <Zap className="h-3 w-3 text-fern" />
@@ -97,7 +97,7 @@ export default function TypewriterParagraphs({
             <button
               type="button"
               onClick={replayAnimation}
-              className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-xs font-medium text-hunter-green hover:bg-dry-sage/30 transition-colors"
+              className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-xs font-medium text-hunter-green hover:bg-dry-sage/25 transition-colors"
               title="Replay typing"
             >
               <RotateCcw className="h-3 w-3 text-fern" />
@@ -108,7 +108,7 @@ export default function TypewriterParagraphs({
       </div>
 
       {/* Paragraphs with Letter-by-Letter typing */}
-      <div className="space-y-3.5 text-sm leading-relaxed text-pine-teal/90 sm:text-base">
+      <div className="space-y-3 font-sans text-xs leading-relaxed text-[#1F2D26] sm:text-sm">
         {rendered.map((item, idx) => (
           <p key={idx} className={item.isStarted ? "block" : "hidden"}>
             {item.text}
