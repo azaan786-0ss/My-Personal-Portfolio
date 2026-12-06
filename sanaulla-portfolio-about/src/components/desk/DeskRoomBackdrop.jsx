@@ -2,7 +2,7 @@
  * Full-bleed sunlit room wall backdrop with diagonal window shadows
  * and Warm Pastel atmospheric lighting.
  */
-export default function DeskRoomBackdrop() {
+export default function DeskRoomBackdrop({ isLampOn = true }) {
   return (
     <div
       aria-hidden="true"
@@ -11,7 +11,7 @@ export default function DeskRoomBackdrop() {
     >
       {/* Base Warm Ivory -> Soft Lilac plaster wall gradient */}
       <div
-        className="absolute inset-0"
+        className="absolute inset-0 transition-opacity duration-500"
         style={{
           background: [
             "radial-gradient(65% 55% at 16% 18%, rgba(251, 206, 190, 0.45) 0%, transparent 65%)",
@@ -20,6 +20,14 @@ export default function DeskRoomBackdrop() {
             "linear-gradient(175deg, #FDF2F0 0%, #F9E9EA 48%, #F1DBF7 100%)",
           ].join(", "),
         }}
+      />
+
+      {/* Dim Cozy Evening Overlay when Desk Lamp is toggled OFF */}
+      <div
+        className={[
+          "absolute inset-0 bg-[#231934]/12 transition-opacity duration-500",
+          isLampOn ? "opacity-0" : "opacity-100",
+        ].join(" ")}
       />
 
       {/* Diagonal Sunlit Window Light Beams & Soft Wall Shadows */}

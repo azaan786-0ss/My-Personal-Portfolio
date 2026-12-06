@@ -1,16 +1,23 @@
-import { forwardRef, useCallback, useState } from "react";
+import { forwardRef, useCallback, useEffect, useState } from "react";
 import { ABOUT_DATA } from "../../data/aboutData";
 import MacOSDesktop from "./macos/MacOSDesktop";
 import MacOSWindow from "./macos/MacOSWindow";
 import PortfolioWindowContent from "./macos/PortfolioWindowContent";
 
 const MonitorDisplay = forwardRef(function MonitorDisplay(
-  { lastPressedKey, isVisible = true },
+  { lastPressedKey, isVisible = true, openAboutSignal = 0 },
   ref
 ) {
   const [isWindowOpen, setIsWindowOpen] = useState(false);
   const [isWindowMaximized, setIsWindowMaximized] = useState(false);
   const [activeTab, setActiveTab] = useState("overview"); // "overview" | "about"
+
+  useEffect(() => {
+    if (openAboutSignal > 0) {
+      setActiveTab("about");
+      setIsWindowOpen(true);
+    }
+  }, [openAboutSignal]);
 
   const handleOpenPortfolio = useCallback(() => {
     setActiveTab("overview");

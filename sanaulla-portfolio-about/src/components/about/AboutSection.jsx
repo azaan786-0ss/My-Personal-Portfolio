@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DEFAULT_VIEW_PRESET } from "../../constants/keyboardConfig";
 import { useKeyboardInput } from "../../hooks/useKeyboardInput";
-import DeskRoomBackdrop from "../desk/DeskRoomBackdrop";
-import FloatingShelf from "../desk/FloatingShelf";
-import WallArtFrame from "../desk/WallArtFrame";
+import DeskMatAndMouse from "../desk/DeskMatAndMouse";
+import DeskSceneLayout from "../desk/DeskSceneLayout";
 import Keyboard3DCanvas from "../three/Keyboard3DCanvas";
 import MonitorDisplay from "./MonitorDisplay";
 
@@ -14,6 +13,7 @@ export default function AboutSection({
   const [pressedKeys, setPressedKeys] = useState(() => new Set());
   const [lastPressedKey, setLastPressedKey] = useState("");
   const [isMaximized, setIsMaximized] = useState(false);
+  const [openAboutSignal, setOpenAboutSignal] = useState(0);
 
   const trackRef = useRef(null);
   const stageRef = useRef(null);
@@ -148,7 +148,7 @@ export default function AboutSection({
       <section
         ref={stageRef}
         id="about"
-        style={{ "--p": 0 }}
+        style={{ "--p": 0, "--px": 0, "--py": 0 }}
         className={[
           "sticky top-0 flex h-dvh w-full flex-col items-center justify-center overflow-hidden bg-[#FDF2F0] px-4 py-3 sm:px-6 sm:py-4 lg:px-8 transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]",
           isVisible
@@ -156,41 +156,45 @@ export default function AboutSection({
             : "opacity-0 translate-y-6 scale-[0.985] pointer-events-none",
         ].join(" ")}
       >
-        {/* Layer 1: Room & Backdrop (Sunlit Wall, Floating Shelf, Wall Art) */}
-        <DeskRoomBackdrop />
-        <FloatingShelf />
-        <WallArtFrame />
-
-        {/* iMac Monitor (Smoothly scales entire unit into focus on scroll) */}
-        <div className="relative z-10 w-full">
-          <MonitorDisplay
-            ref={monitorRef}
-            lastPressedKey={lastPressedKey}
-            isVisible={isVisible}
-            isInteractive={isInteractive}
-          />
-        </div>
-
-        {/* Interactive 3D Keyboard (Smoothly recedes on scroll without triggering WebGL resize) */}
-        <div
-          ref={keyboardWrapRef}
-          className={[
-            "relative z-10 mx-auto mt-1 w-full max-w-4xl origin-top will-change-transform",
-            isMaximized ? "pointer-events-none" : "",
-          ].join(" ")}
-          style={{
-            opacity: "clamp(0, calc(1 - var(--p, 0) * 1.85), 1)",
-            transform:
-              "translateY(calc(var(--p, 0) * 56px)) scale(calc(1 - var(--p, 0) * 0.08))",
-            marginBottom: "calc(-1 * var(--kb-h, 215px) * var(--p, 0))",
-          }}
+        <DeskSceneLayout
+          stageRef={stageRef}
+          isMaximized={isMaximized}
+          onOpenNotes={() => setOpenAboutSignal((n) => n + 1)}
         >
-          <Keyboard3DCanvas
-            activePreset={DEFAULT_VIEW_PRESET}
-            pressedKeys={pressedKeys}
-            onVirtualKeyPress={handleVirtualKeyPress}
-          />
-        </div>
+          {/* iMac Monitor (Smoothly scales entire unit into focus on scroll) */}
+          <div className="relative z-10 w-full">
+            <MonitorDisplay
+              ref={monitorRef}
+              lastPressedKey={lastPressedKey}
+              isVisible={isVisible}
+              openAboutSignal={openAboutSignal}
+            />
+          </div>
+
+          {/* Interactive 3D Keyboard + Lavender Desk Mat & Mouse */}
+          <div
+            ref={keyboardWrapRef}
+            className={[
+              "relative z-10 mx-auto mt-1 w-full max-w-4xl origin-top will-change-transform",
+              isMaximized ? "pointer-events-none" : "",
+            ].join(" ")}
+            style={{
+              opacity: "clamp(0, calc(1 - var(--p, 0) * 1.85), 1)",
+              transform:
+                "translateY(calc(var(--p, 0) * 56px)) scale(calc(1 - var(--p, 0) * 0.08))",
+              marginBottom: "calc(-1 * var(--kb-h, 215px) * var(--p, 0))",
+            }}
+          >
+            <DeskMatAndMouse />
+            <div className="relative z-10">
+              <Keyboard3DCanvas
+                activePreset={DEFAULT_VIEW_PRESET}
+                pressedKeys={pressedKeys}
+                onVirtualKeyPress={handleVirtualKeyPress}
+              />
+            </div>
+          </div>
+        </DeskSceneLayout>
       </section>
     </div>
   );

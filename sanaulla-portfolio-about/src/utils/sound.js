@@ -1,10 +1,17 @@
 let audioCtx = null;
+let soundMuted = false;
+
+export function setSoundMuted(muted) {
+  soundMuted = Boolean(muted);
+}
 
 /**
  * Plays a subtle mechanical keycap click using Web Audio API.
  * Safe against browser autoplay policies.
  */
 export function playKeyClickSound(isHighlighted = false) {
+  if (soundMuted) return;
+
   try {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return;
