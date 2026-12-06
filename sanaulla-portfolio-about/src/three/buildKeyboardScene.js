@@ -74,7 +74,7 @@ export function buildKeyboardGroup() {
   // --- 2. Recessed Keybed Plate ---
   const plateGeo = new THREE.BoxGeometry(9.85, 0.06, 3.05);
   const plateMat = new THREE.MeshStandardMaterial({
-    color: PALETTE.dustGrey,
+    color: PALETTE.peachRose,
     roughness: 0.72,
     metalness: 0.02,
   });
@@ -131,12 +131,12 @@ export function buildKeyboardGroup() {
   disposableResources.geometries.push(keyGeo);
 
   const normalSideMat = new THREE.MeshStandardMaterial({
-    color: "#E3DFD5",
+    color: PALETTE.peachRose,
     roughness: 0.45,
     metalness: 0.03,
   });
   const highlightSideMat = new THREE.MeshStandardMaterial({
-    color: PALETTE.hunterGreen,
+    color: "#7D589D",
     roughness: 0.42,
     metalness: 0.05,
   });

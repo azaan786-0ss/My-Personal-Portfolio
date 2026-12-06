@@ -54,18 +54,18 @@ export default function Keyboard3DCanvas({
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
-    // Studio Lighting matching Dust Grey / Pine Teal aesthetic
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1.35);
+    // Studio Lighting matching Warm Pastel (Warm Ivory / Soft Lavender / Deep Plum) aesthetic
+    const ambientLight = new THREE.AmbientLight(0xffffff, 1.38);
     scene.add(ambientLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfffcf5, 1.55);
+    const keyLight = new THREE.DirectionalLight(0xfff7f5, 1.5);
     keyLight.position.set(6, 12, 8);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.width = 1024;
     keyLight.shadow.mapSize.height = 1024;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xa3b18a, 0.75);
+    const rimLight = new THREE.DirectionalLight(0xd7b8ec, 0.85);
     rimLight.position.set(-7, 5, -6);
     scene.add(rimLight);
 

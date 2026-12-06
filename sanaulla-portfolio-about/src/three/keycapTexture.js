@@ -11,19 +11,19 @@ export function createKeycapTexture(label, isHighlighted) {
   canvas.height = size;
   const ctx = canvas.getContext("2d");
 
-  // Background fill
-  ctx.fillStyle = isHighlighted ? PALETTE.fern : PALETTE.screenBg;
+  // Background fill (Purple for highlighted FRONTEND keys, Warm Ivory for normal keys)
+  ctx.fillStyle = isHighlighted ? PALETTE.purple : PALETTE.warmIvory;
   ctx.fillRect(0, 0, size, size);
 
   // Subtle top-surface inner highlight
   ctx.strokeStyle = isHighlighted
-    ? "rgba(239, 236, 230, 0.18)"
-    : "rgba(52, 78, 65, 0.08)";
+    ? "rgba(253, 242, 240, 0.24)"
+    : "rgba(175, 149, 181, 0.24)";
   ctx.lineWidth = 10;
   ctx.strokeRect(14, 14, size - 28, size - 28);
 
-  // Keycap Legend
-  ctx.fillStyle = isHighlighted ? PALETTE.screenBg : PALETTE.pineTeal;
+  // Keycap Legend (Warm Ivory on Purple, Deep Plum on Warm Ivory)
+  ctx.fillStyle = isHighlighted ? PALETTE.warmIvory : PALETTE.deepPlum;
   ctx.font = "700 112px 'JetBrains Mono', ui-monospace, monospace";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";

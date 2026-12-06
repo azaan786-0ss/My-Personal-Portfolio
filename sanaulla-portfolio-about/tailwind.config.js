@@ -4,12 +4,22 @@ export default {
   theme: {
     extend: {
       colors: {
-        "dust-grey": "#DAD7CD",
-        "dry-sage": "#A3B18A",
-        fern: "#588157",
-        "hunter-green": "#3A5A40",
-        "pine-teal": "#344E41",
-        "screen-bg": "#EFECE6",
+        // Warm Pastel Palette
+        "warm-ivory": "#FDF2F0",
+        "soft-lavender": "#D7B8EC",
+        "light-lilac": "#F1DBF7",
+        peach: "#FBCEBE",
+        "peach-rose": "#EBD0D8",
+        "deep-plum": "#231934",
+        "muted-mauve": "#AF95B5",
+        "pastel-purple": "#9A75BA",
+        // Legacy aliases mapped to Warm Pastel Palette
+        "dust-grey": "#FDF2F0",
+        "dry-sage": "#D7B8EC",
+        fern: "#9A75BA",
+        "hunter-green": "#7D589D",
+        "pine-teal": "#231934",
+        "screen-bg": "#F1DBF7",
       },
       fontFamily: {
         sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],

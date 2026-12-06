@@ -154,7 +154,12 @@ export default function AboutSection({
         ].join(" ")}
       >
         {/* iMac Monitor (Smoothly scales entire unit into focus on scroll) */}
-        <MonitorDisplay ref={monitorRef} lastPressedKey={lastPressedKey} />
+        <MonitorDisplay
+          ref={monitorRef}
+          lastPressedKey={lastPressedKey}
+          isVisible={isVisible}
+          isInteractive={isInteractive}
+        />
 
         {/* Interactive 3D Keyboard (Smoothly recedes on scroll without triggering WebGL resize) */}
         <div

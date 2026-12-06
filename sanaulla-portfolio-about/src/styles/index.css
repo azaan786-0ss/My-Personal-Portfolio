@@ -3,12 +3,16 @@
 @tailwind utilities;
 
 :root {
-  --bg-primary: #DAD7CD;
-  --surface-muted: #A3B18A;
-  --accent-primary: #588157;
-  --accent-hover: #3A5A40;
-  --text-primary: #344E41;
-  --screen-bg: #EFECE6;
+  --bg-primary: #FDF2F0;
+  --surface-muted: #D7B8EC;
+  --surface-soft: #F1DBF7;
+  --accent-primary: #9A75BA;
+  --accent-secondary: #FBCEBE;
+  --accent-gradient: #EBD0D8;
+  --accent-hover: #7D589D;
+  --text-primary: #231934;
+  --text-secondary: #AF95B5;
+  --screen-bg: #F1DBF7;
 }
 
 html {
@@ -55,10 +59,10 @@ body::-webkit-scrollbar {
   animation: greetingProgress 2.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Sleek custom scrollbar matching theme */
+/* Sleek custom scrollbar matching Warm Pastel theme */
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(88, 129, 87, 0.45) transparent;
+  scrollbar-color: rgba(154, 117, 186, 0.45) transparent;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
@@ -66,15 +70,91 @@ body::-webkit-scrollbar {
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: rgba(163, 177, 138, 0.15);
+  background: rgba(215, 184, 236, 0.2);
   border-radius: 9999px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(88, 129, 87, 0.45);
+  background: rgba(154, 117, 186, 0.45);
   border-radius: 9999px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(58, 90, 64, 0.7);
+  background: rgba(35, 25, 52, 0.65);
+}
+
+/* macOS Desktop & Finder Window Animations */
+@keyframes macosWindowOpen {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes macosFolderPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes macosPointerNudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+
+.animate-macosWindowOpen {
+  animation: macosWindowOpen 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-macosFolderPulse {
+  animation: macosFolderPulse 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-macosPointerNudge {
+  animation: macosPointerNudge 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-macosWindowOpen,
+  .animate-macosFolderPulse,
+  .animate-macosPointerNudge {
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Warm Pastel macOS Finder overlay scrollbar */
+.macos-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(154, 117, 186, 0.42) transparent;
+}
+
+.macos-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.macos-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.macos-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(154, 117, 186, 0.42);
+  border-radius: 9999px;
+}
+
+.macos-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(35, 25, 52, 0.6);
 }
