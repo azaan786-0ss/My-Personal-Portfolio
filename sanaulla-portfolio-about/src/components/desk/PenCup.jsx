@@ -34,7 +34,7 @@ export default function PenCup() {
       <svg
         viewBox="0 0 74 96"
         fill="none"
-        className="relative h-20 w-16 xl:h-[88px] xl:w-[70px]"
+        className="relative h-24 w-[76px] xl:h-28 xl:w-[86px]"
       >
         <defs>
           <linearGradient id="cupBodyGrad" x1="0" y1="0" x2="1" y2="0">

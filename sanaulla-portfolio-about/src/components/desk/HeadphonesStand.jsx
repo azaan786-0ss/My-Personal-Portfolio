@@ -25,14 +25,14 @@ export default function HeadphonesStand({ isMuted = false, onToggleMute }) {
         className="absolute -bottom-1 left-1/2 h-3 w-20 -translate-x-1/2 rounded-full bg-[#231934]/20 blur-[4px]"
       />
 
-      {/* Audio State Pill Badge */}
+      {/* Audio State Pill Badge (shows on hover or when muted) */}
       <span
         aria-hidden="true"
         className={[
-          "absolute -top-1 right-0 z-10 flex h-5 w-5 items-center justify-center rounded-full border shadow-xs transition-colors duration-200",
+          "absolute top-1 right-1 z-10 flex h-5 w-5 items-center justify-center rounded-full border shadow-xs transition-all duration-200",
           isMuted
-            ? "border-[#EBD0D8] bg-[#FDF2F0] text-[#AF95B5]"
-            : "border-[#D7B8EC] bg-[#9A75BA] text-[#FDF2F0]",
+            ? "border-[#EBD0D8] bg-[#FDF2F0] text-[#AF95B5] opacity-95"
+            : "border-[#D7B8EC] bg-[#9A75BA] text-[#FDF2F0] opacity-0 group-hover:opacity-100",
         ].join(" ")}
       >
         {isMuted ? (
@@ -45,7 +45,7 @@ export default function HeadphonesStand({ isMuted = false, onToggleMute }) {
       <svg
         viewBox="0 0 116 144"
         fill="none"
-        className="relative h-28 w-24 xl:h-32 xl:w-[104px]"
+        className="relative h-32 w-28 xl:h-36 xl:w-32"
       >
         <defs>
           <linearGradient id="standRodGrad" x1="0" y1="0" x2="1" y2="0">

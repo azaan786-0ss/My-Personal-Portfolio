@@ -19,20 +19,20 @@ export default function DeskMatAndMouse() {
       data-testid="desk-mat-and-mouse"
       className="pointer-events-none absolute inset-0 flex items-center justify-center"
     >
-      {/* Lavender Desk Mat Wrapper (Sized proportionally around the 3D keyboard) */}
-      <div className="relative h-[80%] w-[88%] max-w-[740px] sm:h-[78%] sm:w-[82%] md:w-[78%]">
+      {/* Lavender Desk Mat Wrapper (Perspective-matched around the 3D keyboard) */}
+      <div className="relative h-[82%] w-[84%] max-w-[680px] sm:h-[80%] sm:w-[78%] md:w-[74%]">
         {/* Perspective Soft Lavender Desk Mat */}
         <div
-          className="h-full w-full rounded-[18px] border border-[#F1DBF7]/75 shadow-[0_12px_26px_rgba(35,25,52,0.2),inset_0_1px_0_rgba(253,242,240,0.6)]"
+          className="relative z-0 h-full w-full rounded-[20px] border border-[#F1DBF7]/80 shadow-[0_14px_28px_rgba(35,25,52,0.22),inset_0_1px_0_rgba(253,242,240,0.65)]"
           style={{
             background:
               "linear-gradient(175deg, #DEC3F0 0%, #C6A2E0 48%, #AE86CC 100%)",
-            transform: "perspective(650px) rotateX(24deg)",
+            transform: "perspective(700px) rotateX(28deg)",
             transformOrigin: "center center",
           }}
         >
           {/* Subtle Stitched Inner Border */}
-          <div className="m-1.5 h-[calc(100%-12px)] w-[calc(100%-12px)] rounded-[13px] border border-dashed border-[#FDF2F0]/35" />
+          <div className="m-1.5 h-[calc(100%-12px)] w-[calc(100%-12px)] rounded-[14px] border border-dashed border-[#FDF2F0]/38" />
         </div>
 
         {/* Wireless Pastel Mouse Resting on Right Side of Mat */}
@@ -42,23 +42,28 @@ export default function DeskMatAndMouse() {
           aria-label="Interactive pastel wireless mouse"
           title="Click mouse"
           className={[
-            "pointer-events-auto absolute right-[6%] top-1/2 z-20 hidden -translate-y-1/2 cursor-pointer rounded-full transition-transform duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9A75BA] sm:block md:right-[8%]",
+            "pointer-events-auto absolute right-[8%] top-[52%] z-20 hidden -translate-y-1/2 cursor-pointer rounded-full transition-transform duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9A75BA] sm:block md:right-[10%]",
             isMouseClicked
               ? "scale-95 translate-y-[calc(-50%+2px)]"
               : "hover:-translate-y-[calc(50%+2px)]",
           ].join(" ")}
+          style={{
+            transform: isMouseClicked
+              ? "translateY(calc(-50% + 2px)) scale(0.95) perspective(400px) rotateX(14deg)"
+              : "translateY(-50%) perspective(400px) rotateX(14deg)",
+          }}
         >
           {/* Soft Mouse Drop Shadow */}
           <span
             aria-hidden="true"
-            className="absolute inset-x-0.5 -bottom-1.5 top-2 rounded-full bg-[#231934]/25 blur-[4px]"
+            className="absolute inset-x-0.5 -bottom-1.5 top-2 rounded-full bg-[#231934]/28 blur-[4px]"
           />
 
           {/* Sculpted Warm Ivory Mouse Body */}
           <svg
             viewBox="0 0 46 74"
             fill="none"
-            className="relative h-14 w-9 drop-shadow-sm md:h-16 md:w-10"
+            className="relative h-12 w-8 drop-shadow-sm md:h-14 md:w-9"
           >
             <defs>
               <linearGradient id="mouseBodyGrad" x1="0" y1="0" x2="1" y2="1">

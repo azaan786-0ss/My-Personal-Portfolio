@@ -17,8 +17,8 @@ export const CAMERA_PRESETS = {
   perspective: {
     id: "perspective",
     label: "Perspective",
-    rotX: 0.58,
-    rotY: -0.22,
+    rotX: 0.82,
+    rotY: 0,
   },
   side: {
     id: "side",
@@ -34,4 +34,4 @@ export const CAMERA_PRESETS = {
   },
 };
 
-export const DEFAULT_VIEW_PRESET = "top";
+export const DEFAULT_VIEW_PRESET = "perspective";

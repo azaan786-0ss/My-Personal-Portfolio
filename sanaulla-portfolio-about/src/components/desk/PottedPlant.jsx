@@ -34,7 +34,7 @@ export default function PottedPlant() {
       <svg
         viewBox="0 0 110 132"
         fill="none"
-        className="relative h-24 w-20 xl:h-28 xl:w-24"
+        className="relative h-28 w-24 xl:h-32 xl:w-28"
       >
         <defs>
           <linearGradient id="deskPotGrad" x1="0" y1="0" x2="1" y2="0">

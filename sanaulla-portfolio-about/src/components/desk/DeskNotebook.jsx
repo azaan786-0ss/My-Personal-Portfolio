@@ -28,7 +28,7 @@ export default function DeskNotebook({ onOpenNotes }) {
       <svg
         viewBox="0 0 156 92"
         fill="none"
-        className="relative h-16 w-28 drop-shadow-sm xl:h-20 xl:w-36"
+        className="relative h-20 w-36 drop-shadow-sm xl:h-24 xl:w-44"
       >
         <defs>
           <linearGradient id="bookCoverGrad" x1="0" y1="0" x2="1" y2="1">

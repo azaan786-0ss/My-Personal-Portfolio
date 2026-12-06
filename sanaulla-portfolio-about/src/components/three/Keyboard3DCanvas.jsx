@@ -83,9 +83,9 @@ export default function Keyboard3DCanvas({
       const aspect = width / height;
       camera.aspect = aspect;
 
-      // Keep keyboard nicely framed across desktop, laptop, and mobile aspect ratios
-      const baseDistance = Math.max(8.4, 19.6 / Math.max(aspect, 0.5));
-      camera.position.set(0, 0.3, baseDistance);
+      // Keep keyboard sleekly framed inside the lavender desk mat across viewports
+      const baseDistance = Math.max(10.6, 22.5 / Math.max(aspect, 0.5));
+      camera.position.set(0, 0.35, baseDistance);
       camera.lookAt(0, 0, 0);
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);

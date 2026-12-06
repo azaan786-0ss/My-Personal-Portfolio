@@ -43,7 +43,7 @@ export default function DeskLamp({ isOn = true, onToggle }) {
       <svg
         viewBox="0 0 110 120"
         fill="none"
-        className="relative h-24 w-[88px] transition-transform duration-200 group-hover:-translate-y-0.5 xl:h-28 xl:w-24"
+        className="relative h-28 w-[104px] transition-transform duration-200 group-hover:-translate-y-0.5 xl:h-32 xl:w-[118px]"
       >
         <defs>
           <radialGradient id="lampGlowDome" cx="50%" cy="46%" r="58%">

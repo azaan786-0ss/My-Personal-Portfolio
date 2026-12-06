@@ -120,9 +120,9 @@ export default function DeskSceneLayout({
       {/* Layer 2: Desk Surface & Under-Glow */}
       <DeskSurface />
 
-      {/* Layer 3: Left Desk Props (Lamp, Pen Cup, Interactive Notebook) */}
+      {/* Layer 3A: Back-Left Desk Props (Lamp & Pen Cup alongside Monitor) */}
       <div
-        className="pointer-events-none absolute bottom-[12%] left-4 z-[15] hidden origin-bottom-left flex-col items-start gap-2 will-change-transform xl:flex xl:scale-[0.9] 2xl:left-12 2xl:scale-100"
+        className="pointer-events-none absolute bottom-[23%] left-3 z-[15] hidden origin-bottom-left items-end gap-2 will-change-transform xl:flex xl:scale-[0.88] 2xl:left-10 2xl:gap-3 2xl:scale-100"
         style={{
           opacity: "clamp(0, calc(1 - var(--p, 0) * 1.85), 1)",
           transform:
@@ -131,7 +131,7 @@ export default function DeskSceneLayout({
       >
         <div
           className={[
-            "flex items-end gap-2 xl:gap-3",
+            "flex items-end gap-1.5 xl:gap-2.5",
             isMaximized ? "pointer-events-none" : "pointer-events-auto",
           ].join(" ")}
         >
@@ -141,19 +141,25 @@ export default function DeskSceneLayout({
           />
           <PenCup />
         </div>
-        <div
-          className={[
-            "ml-2 xl:ml-4",
-            isMaximized ? "pointer-events-none" : "pointer-events-auto",
-          ].join(" ")}
-        >
+      </div>
+
+      {/* Layer 3B: Foreground-Left Desk Notebook */}
+      <div
+        className="pointer-events-none absolute bottom-[9%] left-6 z-[16] hidden origin-bottom-left will-change-transform xl:block xl:scale-[0.92] 2xl:left-16 2xl:scale-100"
+        style={{
+          opacity: "clamp(0, calc(1 - var(--p, 0) * 1.85), 1)",
+          transform:
+            "translate3d(calc(var(--p, 0) * -40px + var(--px, 0) * 7px), calc(var(--p, 0) * 36px + var(--py, 0) * 4px), 0)",
+        }}
+      >
+        <div className={isMaximized ? "pointer-events-none" : "pointer-events-auto"}>
           <DeskNotebook onOpenNotes={onOpenNotes} />
         </div>
       </div>
 
-      {/* Layer 4: Right Desk Props (Potted Plant, Astronaut Figurine, Headphones Stand) */}
+      {/* Layer 4: Right Desk Props (Potted Plant, Astronaut Figurine, Headphones Stand alongside Monitor) */}
       <div
-        className="pointer-events-none absolute bottom-[12%] right-4 z-[15] hidden origin-bottom-right items-end gap-2 will-change-transform xl:flex xl:scale-[0.86] 2xl:right-12 2xl:scale-100"
+        className="pointer-events-none absolute bottom-[21%] right-3 z-[15] hidden origin-bottom-right items-end will-change-transform xl:flex xl:scale-[0.84] 2xl:right-10 2xl:scale-100"
         style={{
           opacity: "clamp(0, calc(1 - var(--p, 0) * 1.85), 1)",
           transform:
@@ -162,7 +168,7 @@ export default function DeskSceneLayout({
       >
         <div
           className={[
-            "flex items-end gap-1 xl:gap-2",
+            "flex items-end gap-0.5 xl:gap-1.5",
             isMaximized ? "pointer-events-none" : "pointer-events-auto",
           ].join(" ")}
         >

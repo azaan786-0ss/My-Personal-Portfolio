@@ -6,14 +6,14 @@ export default function WallArtFrame() {
     <div
       aria-hidden="true"
       data-testid="desk-wall-art"
-      className="pointer-events-none absolute right-5 top-8 z-[1] hidden will-change-transform xl:block 2xl:right-10"
+      className="pointer-events-none absolute right-6 top-6 z-[1] hidden will-change-transform xl:block 2xl:right-12"
       style={{
         opacity: "clamp(0, calc(1 - var(--p, 0) * 1.65), 1)",
         transform: "translateX(calc(var(--p, 0) * 32px))",
       }}
     >
       {/* Frame Outer Housing (Light Wood / Peach Rose border + realistic wall shadow) */}
-      <div className="relative w-28 rounded-sm border-[5px] border-[#EBD0D8] bg-[#FDF2F0] p-2.5 shadow-[8px_14px_24px_rgba(35,25,52,0.16),0_2px_6px_rgba(35,25,52,0.1)] 2xl:w-32 2xl:p-3">
+      <div className="relative w-32 rounded-sm border-[6px] border-[#EBD0D8] bg-[#FDF2F0] p-3 shadow-[10px_16px_26px_rgba(35,25,52,0.16),0_2px_6px_rgba(35,25,52,0.1)] 2xl:w-36 2xl:p-3.5">
         {/* Inner Mat Bevel */}
         <div className="relative aspect-[3/4] w-full overflow-hidden border border-[#AF95B5]/25 bg-[#F1DBF7]">
           {/* Abstract Pastel Horizon Artwork */}

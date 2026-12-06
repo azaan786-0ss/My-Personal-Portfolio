@@ -35,7 +35,7 @@ export default function AstronautFigurine() {
       <svg
         viewBox="0 0 80 100"
         fill="none"
-        className="relative h-20 w-16 xl:h-[88px] xl:w-[70px]"
+        className="relative h-[88px] w-[72px] xl:h-24 xl:w-20"
       >
         <defs>
           <linearGradient id="astroSuitGrad" x1="0" y1="0" x2="1" y2="1">
