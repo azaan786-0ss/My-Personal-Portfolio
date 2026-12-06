@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DEFAULT_VIEW_PRESET } from "../../constants/keyboardConfig";
 import { useKeyboardInput } from "../../hooks/useKeyboardInput";
+import DeskRoomBackdrop from "../desk/DeskRoomBackdrop";
+import FloatingShelf from "../desk/FloatingShelf";
+import WallArtFrame from "../desk/WallArtFrame";
 import Keyboard3DCanvas from "../three/Keyboard3DCanvas";
 import MonitorDisplay from "./MonitorDisplay";
 
@@ -147,25 +150,32 @@ export default function AboutSection({
         id="about"
         style={{ "--p": 0 }}
         className={[
-          "sticky top-0 flex h-dvh w-full flex-col items-center justify-center overflow-hidden bg-dust-grey px-4 py-3 sm:px-6 sm:py-4 lg:px-8 transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          "sticky top-0 flex h-dvh w-full flex-col items-center justify-center overflow-hidden bg-[#FDF2F0] px-4 py-3 sm:px-6 sm:py-4 lg:px-8 transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]",
           isVisible
             ? "opacity-100 translate-y-0 scale-100"
             : "opacity-0 translate-y-6 scale-[0.985] pointer-events-none",
         ].join(" ")}
       >
+        {/* Layer 1: Room & Backdrop (Sunlit Wall, Floating Shelf, Wall Art) */}
+        <DeskRoomBackdrop />
+        <FloatingShelf />
+        <WallArtFrame />
+
         {/* iMac Monitor (Smoothly scales entire unit into focus on scroll) */}
-        <MonitorDisplay
-          ref={monitorRef}
-          lastPressedKey={lastPressedKey}
-          isVisible={isVisible}
-          isInteractive={isInteractive}
-        />
+        <div className="relative z-10 w-full">
+          <MonitorDisplay
+            ref={monitorRef}
+            lastPressedKey={lastPressedKey}
+            isVisible={isVisible}
+            isInteractive={isInteractive}
+          />
+        </div>
 
         {/* Interactive 3D Keyboard (Smoothly recedes on scroll without triggering WebGL resize) */}
         <div
           ref={keyboardWrapRef}
           className={[
-            "mx-auto mt-1 w-full max-w-4xl origin-top will-change-transform",
+            "relative z-10 mx-auto mt-1 w-full max-w-4xl origin-top will-change-transform",
             isMaximized ? "pointer-events-none" : "",
           ].join(" ")}
           style={{
