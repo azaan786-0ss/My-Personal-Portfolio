@@ -1,0 +1,72 @@
+{
+  "heading": {
+    "title": "About Me",
+    "subtitle": "Building fast, accessible and user-friendly web experiences"
+  },
+  "personal": {
+    "greeting": "Hello, I'm",
+    "name": "Sanaulla S",
+    "role": "Front-End Developer",
+    "bio": "Building fast, accessible and user-friendly web experiences with React.js, Next.js, and TypeScript.",
+    "avatarUrl": "/profile.jpg",
+    "resumeUrl": "/resume.pdf",
+    "projectsAnchor": "#projects"
+  },
+  "intro": [
+    "I'm Sanaulla S, a frontend developer from Bengaluru with 1+ year of experience building production web apps using React.js, Next.js, TypeScript and Tailwind CSS. I enjoy turning Figma designs into clean, responsive interfaces that feel smooth on every screen.",
+    "At Tech4Biz Solutions, I've delivered 3 projects across healthcare and education. These include a role-based medical billing platform with 100+ API integrations, a psychometric assessment platform with 8 interactive cognitive tests, and a CMS-driven Next.js website that scores 95 on Lighthouse. I also built a full set of MVP screens for a new project in a single day.",
+    "My journey started as a web developer intern, grew through a .NET full stack course, and now focuses on frontend performance, API integration and maintainable code. I'm open to frontend opportunities in Bangalore, so let's connect."
+  ],
+  "stats": [
+    {
+      "value": "1+",
+      "label": "Year of experience"
+    },
+    {
+      "value": "3",
+      "label": "Company projects delivered"
+    },
+    {
+      "value": "95",
+      "label": "Lighthouse performance score"
+    },
+    {
+      "value": "100+",
+      "label": "REST API endpoints integrated"
+    }
+  ],
+  "whatIDo": [
+    "Responsive UI development",
+    "REST API and CMS integration",
+    "Performance optimization",
+    "State management and testing"
+  ],
+  "closing": {
+    "prompt": "Interested in working together?",
+    "letsTalk": {
+      "label": "Let's Talk",
+      "href": "mailto:sanaulla.dev@gmail.com"
+    },
+    "downloadResume": {
+      "label": "Download Resume",
+      "href": "/resume.pdf"
+    }
+  },
+  "socials": [
+    {
+      "id": "github",
+      "label": "GitHub",
+      "href": "https://github.com/azaan786-0ss"
+    },
+    {
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "href": "https://linkedin.com/in/sanaullasazaan"
+    },
+    {
+      "id": "email",
+      "label": "Email",
+      "href": "mailto:sanaulla.dev@gmail.com"
+    }
+  ]
+}

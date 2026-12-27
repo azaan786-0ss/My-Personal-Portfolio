@@ -1,7 +1,9 @@
 import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   base: './',
+  plugins: [react()],
   server: {
     port: 5173,
     open: true
@@ -9,11 +11,12 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
-    chunkSizeWarningLimit: 1000,
+    chunkSizeWarningLimit: 1200,
     rollupOptions: {
       output: {
         manualChunks: {
-          three: ['three']
+          three: ['three'],
+          react: ['react', 'react-dom', 'lucide-react']
         }
       }
     }

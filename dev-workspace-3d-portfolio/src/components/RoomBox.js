@@ -22,11 +22,12 @@ export function createRoomBox() {
     metalness: 0.05
   });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.width, ROOM.depth), floorMat);
+  floor.name = 'WalkableFloor';
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   group.add(floor);
 
-  // 2. Matte Charcoal Back Wall & Ceiling
+  // 2. Matte Charcoal Back Wall, Right Wall & Ceiling
   const wallTex = createCharcoalWallTexture();
   const wallMat = new THREE.MeshStandardMaterial({
     map: wallTex,
@@ -79,14 +80,20 @@ export function createRoomBox() {
   const winMaxY = 2.82;
 
   const wallSegments = [
-    // Bottom apron
     { w: ROOM.depth, h: winMinY, y: winMinY / 2, z: 0 },
-    // Top header
     { w: ROOM.depth, h: ROOM.height - winMaxY, y: winMaxY + (ROOM.height - winMaxY) / 2, z: 0 },
-    // Rear pillar
-    { w: winMinZ - (-ROOM.depth / 2), h: winMaxY - winMinY, y: (winMinY + winMaxY) / 2, z: (-ROOM.depth / 2 + winMinZ) / 2 },
-    // Front pillar
-    { w: ROOM.depth / 2 - winMaxZ, h: winMaxY - winMinY, y: (winMinY + winMaxY) / 2, z: (winMaxZ + ROOM.depth / 2) / 2 }
+    {
+      w: winMinZ - -ROOM.depth / 2,
+      h: winMaxY - winMinY,
+      y: (winMinY + winMaxY) / 2,
+      z: (-ROOM.depth / 2 + winMinZ) / 2
+    },
+    {
+      w: ROOM.depth / 2 - winMaxZ,
+      h: winMaxY - winMinY,
+      y: (winMinY + winMaxY) / 2,
+      z: (winMaxZ + ROOM.depth / 2) / 2
+    }
   ];
 
   wallSegments.forEach((seg) => {
@@ -97,14 +104,12 @@ export function createRoomBox() {
     leftWallGroup.add(mesh);
   });
 
-  // Window frame & sill
   const frameMat = new THREE.MeshStandardMaterial({ color: 0x1a1c20, roughness: 0.55, metalness: 0.25 });
   const sill = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.045, winMaxZ - winMinZ + 0.14), frameMat);
   sill.position.set(ROOM.leftWallX + 0.04, winMinY, (winMinZ + winMaxZ) / 2);
   sill.receiveShadow = true;
   leftWallGroup.add(sill);
 
-  // Sunlit exterior backdrop plane
   const exteriorTex = createExteriorBackdropTexture();
   const exterior = new THREE.Mesh(
     new THREE.PlaneGeometry(winMaxZ - winMinZ + 0.4, winMaxY - winMinY + 0.4),
@@ -114,7 +119,6 @@ export function createRoomBox() {
   exterior.position.set(ROOM.leftWallX - 0.35, (winMinY + winMaxY) / 2, (winMinZ + winMaxZ) / 2);
   leftWallGroup.add(exterior);
 
-  // Venetian blind slats
   const slatCount = 34;
   const slatMat = new THREE.MeshStandardMaterial({
     color: 0x26282e,
@@ -127,7 +131,7 @@ export function createRoomBox() {
     const y = winMinY + 0.06 + t * (winMaxY - winMinY - 0.12);
     const slat = new THREE.Mesh(slatGeo, slatMat);
     slat.position.set(ROOM.leftWallX + 0.02, y, (winMinZ + winMaxZ) / 2);
-    slat.rotation.z = THREE.MathUtils.degToRad(26);
+    slat.rotation.z = THREE.MathUtils.degToRad(22);
     slat.castShadow = true;
     slat.receiveShadow = true;
     blindSlats.push(slat);
@@ -141,12 +145,14 @@ export function createRoomBox() {
     new THREE.BoxGeometry(3.25, 0.018, 2.05),
     new THREE.MeshStandardMaterial({ map: rugTex, roughness: 0.96, metalness: 0.0 })
   );
+  rug.name = 'WalkableRug';
   rug.position.set(0, 0.009, -0.78);
   rug.receiveShadow = true;
   group.add(rug);
 
   return {
     group,
+    walkableMeshes: [floor, rug],
     ledMaterials,
     setBlindsTilt(degrees) {
       const rad = THREE.MathUtils.degToRad(degrees);

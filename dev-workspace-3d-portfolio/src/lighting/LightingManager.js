@@ -16,7 +16,6 @@ export class LightingManager {
   }
 
   _setupLights() {
-    // 1. Directional Sunlight through Left Window Blinds
     this.sunLight = new THREE.DirectionalLight(0xffc88a, 3.2);
     this.sunLight.position.set(-5.6, 2.9, 0.85);
     this.sunLight.target.position.set(0.6, 0.4, -1.65);
@@ -31,7 +30,6 @@ export class LightingManager {
     this.sunLight.shadow.bias = -0.0005;
     this.scene.add(this.sunLight, this.sunLight.target);
 
-    // 2. Ambient Hemisphere & Soft Room Fill
     this.hemiLight = new THREE.HemisphereLight(0xffe4c4, 0x26211e, 0.62);
     this.scene.add(this.hemiLight);
 
@@ -39,17 +37,13 @@ export class LightingManager {
     this.fillLight.position.set(1.8, 2.4, 3.2);
     this.scene.add(this.fillLight);
 
-    // 3. Warm Accent Bounce Lights (Under-Desk, Under-Shelf, Bookshelf)
     this.rearDeskLight = new THREE.PointLight(0xff9e44, 1.4, 3.2, 2);
     this.rearDeskLight.position.set(0, DESK.height - 0.18, ROOM.backWallZ + 0.25);
 
     this.shelfBounceLight = new THREE.PointLight(0xffaa52, 1.15, 2.4, 2);
     this.shelfBounceLight.position.set(-0.68, 1.9, ROOM.backWallZ + 0.24);
 
-    this.bookshelfLight = new THREE.PointLight(0xffaa52, 1.35, 3.2, 2);
-    this.bookshelfLight.position.set(2.55, 1.45, -1.55);
-
-    this.scene.add(this.rearDeskLight, this.shelfBounceLight, this.bookshelfLight);
+    this.scene.add(this.rearDeskLight, this.shelfBounceLight);
   }
 
   _setupVolumetricBeams() {
@@ -114,15 +108,13 @@ export class LightingManager {
   setLedIntensity(multiplier) {
     this.ledStrength = multiplier;
     this.ledMaterials.forEach((mat) => {
-      mat.emissiveIntensity = 1.65 * multiplier;
+      mat.emissiveIntensity = 1.6 * multiplier;
     });
     this.rearDeskLight.intensity = 1.4 * multiplier;
     this.shelfBounceLight.intensity = 1.15 * multiplier;
-    this.bookshelfLight.intensity = 1.35 * multiplier;
   }
 
   setBlindsTiltFactor(degrees) {
-    // Open blinds (~0 deg) let maximum light & beams through; closed (~75 deg) dim sunlight
     const openness = Math.max(0.15, Math.cos(THREE.MathUtils.degToRad(degrees)));
     const mood = LIGHTING_MOODS[this.currentMood];
     this.sunLight.intensity = mood.sunIntensity * openness;

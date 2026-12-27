@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { DESK } from '../config/constants.js';
+import { DESK, CHAIR_POS } from '../config/constants.js';
 import { createDeskWoodTexture, createMeshFabricTexture } from '../textures/ProceduralTextures.js';
 
 export function createMainFurniture() {
@@ -8,12 +8,8 @@ export function createMainFurniture() {
 
   const ledMaterials = [];
   const fanMeshes = [];
-  let pcRingMat = null;
-  let pcInternalLight = null;
 
-  // =========================================================================
   // 1. Industrial Walnut Desk
-  // =========================================================================
   const deskGroup = new THREE.Group();
   const woodTex = createDeskWoodTexture();
   const tabletop = new THREE.Mesh(
@@ -43,7 +39,6 @@ export function createMainFurniture() {
     deskGroup.add(frontLeg, backLeg, bottomBar);
   });
 
-  // Under-desk warm LED strip
   const deskLedMat = new THREE.MeshStandardMaterial({
     color: 0xffd29d,
     emissive: 0xff9e3d,
@@ -55,9 +50,7 @@ export function createMainFurniture() {
   deskGroup.add(deskLed);
   group.add(deskGroup);
 
-  // =========================================================================
   // 2. 3-Drawer Matte Black Filing Cabinet (Left)
-  // =========================================================================
   const cabinet = new THREE.Group();
   const cabMat = new THREE.MeshStandardMaterial({ color: 0x1f2228, roughness: 0.62, metalness: 0.22 });
   const cabBody = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.62, 0.56), cabMat);
@@ -77,11 +70,10 @@ export function createMainFurniture() {
   }
   group.add(cabinet);
 
-  // =========================================================================
-  // 3. High-Back Ergonomic Mesh Office Chair (Swivelable)
-  // =========================================================================
+  // 3. High-Back Ergonomic Mesh Office Chair (Swivelable & Clickable)
   const chairRoot = new THREE.Group();
-  chairRoot.position.set(0.0, 0.018, -1.16);
+  chairRoot.name = 'OfficeChair';
+  chairRoot.position.set(CHAIR_POS.x, CHAIR_POS.y, CHAIR_POS.z);
 
   const chairDarkMat = new THREE.MeshStandardMaterial({ color: 0x191b20, roughness: 0.5, metalness: 0.28 });
   const meshMat = new THREE.MeshStandardMaterial({
@@ -90,7 +82,6 @@ export function createMainFurniture() {
     roughness: 0.82
   });
 
-  // 5-star caster base
   const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.06, 16), chairDarkMat);
   hub.position.y = 0.09;
   chairRoot.add(hub);
@@ -108,12 +99,10 @@ export function createMainFurniture() {
     chairRoot.add(arm, wheel);
   }
 
-  // Pneumatic cylinder
   const cylinder = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.028, 0.34, 16), steelMat);
   cylinder.position.y = 0.27;
   chairRoot.add(cylinder);
 
-  // Swivel upper assembly
   const chairSwivel = new THREE.Group();
   chairSwivel.position.y = 0.44;
   chairRoot.add(chairSwivel);
@@ -123,14 +112,12 @@ export function createMainFurniture() {
   seat.receiveShadow = true;
   chairSwivel.add(seat);
 
-  // Backrest frame & mesh
   const backrest = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.56, 0.045), meshMat);
   backrest.position.set(0, 0.33, 0.22);
   backrest.rotation.x = 0.08;
   backrest.castShadow = true;
   chairSwivel.add(backrest);
 
-  // Rear Y-shaped lumbar brace
   const lumbarCenter = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.22, 0.028), chairDarkMat);
   lumbarCenter.position.set(0, 0.18, 0.25);
   const lumbarLeft = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.26, 0.026), chairDarkMat);
@@ -141,7 +128,6 @@ export function createMainFurniture() {
   lumbarRight.rotation.z = -0.45;
   chairSwivel.add(lumbarCenter, lumbarLeft, lumbarRight);
 
-  // Headrest
   const neckPost = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, 0.025), chairDarkMat);
   neckPost.position.set(0, 0.65, 0.245);
   const headrest = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.13, 0.055), meshMat);
@@ -149,7 +135,6 @@ export function createMainFurniture() {
   headrest.castShadow = true;
   chairSwivel.add(neckPost, headrest);
 
-  // Armrests
   [-0.27, 0.27].forEach((x) => {
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.21, 0.045), chairDarkMat);
     post.position.set(x, 0.11, 0.04);
@@ -161,9 +146,7 @@ export function createMainFurniture() {
 
   group.add(chairRoot);
 
-  // =========================================================================
   // 4. ATX PC Tower with Spinning Amber Ring Fans (Right)
-  // =========================================================================
   const pcGroup = new THREE.Group();
   pcGroup.position.set(0.98, 0.245, DESK.z + 0.04);
 
@@ -173,7 +156,6 @@ export function createMainFurniture() {
   pcChassis.receiveShadow = true;
   pcGroup.add(pcChassis);
 
-  // Smoked glass side panel (facing left toward chair)
   const glassMat = new THREE.MeshPhysicalMaterial({
     color: 0x111318,
     roughness: 0.12,
@@ -187,8 +169,7 @@ export function createMainFurniture() {
   glassPanel.position.set(-0.122, 0.0, 0.0);
   pcGroup.add(glassPanel);
 
-  // Twin front amber RGB ring fans
-  pcRingMat = new THREE.MeshStandardMaterial({
+  const pcRingMat = new THREE.MeshStandardMaterial({
     color: 0xffb347,
     emissive: 0xff8c1a,
     emissiveIntensity: 2.2
@@ -212,8 +193,7 @@ export function createMainFurniture() {
     pcGroup.add(fanHub);
   });
 
-  // Subtle internal warm glow
-  pcInternalLight = new THREE.PointLight(0xff8c24, 0.9, 1.35, 2);
+  const pcInternalLight = new THREE.PointLight(0xff8c24, 0.9, 1.35, 2);
   pcInternalLight.position.set(-0.18, 0.02, 0.18);
   pcGroup.add(pcInternalLight);
 
@@ -221,7 +201,12 @@ export function createMainFurniture() {
 
   return {
     group,
+    chairRoot,
+    chairSwivel,
     ledMaterials,
+    getChairYaw() {
+      return chairSwivel.rotation.y;
+    },
     setChairSwivel(degrees) {
       chairSwivel.rotation.y = THREE.MathUtils.degToRad(degrees);
     },

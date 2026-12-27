@@ -30,7 +30,7 @@ export function createPlantsAndAccents() {
   const group = new THREE.Group();
   group.name = 'PlantsAndAccents';
 
-  // 1. Left Tall Potted Areca Palm (by sunlit window)
+  // 1. Tall Potted Areca Palm (Left Window Corner)
   const palmGroup = new THREE.Group();
   palmGroup.position.set(-2.08, 0, -1.78);
 
@@ -72,11 +72,11 @@ export function createPlantsAndAccents() {
   }
   group.add(palmGroup);
 
-  // 2. Left & Right Ceramic Desk Plants
+  // 2. Left & Right Ceramic Desk Succulents
   group.add(createSmallDeskPlant(new THREE.Vector3(-0.79, DESK.height, DESK.z + 0.06), 0xd8c3a8));
-  group.add(createSmallDeskPlant(new THREE.Vector3(1.12, DESK.height, DESK.z + 0.06), 0xcfd4d8));
+  group.add(createSmallDeskPlant(new THREE.Vector3(1.22, DESK.height, DESK.z + 0.2), 0xcfd4d8));
 
-  // 3. Right Broadleaf Floor Plant (near bookshelf)
+  // 3. Right Broadleaf Floor Plant
   const rightPlant = new THREE.Group();
   rightPlant.position.set(1.92, 0, -1.78);
 

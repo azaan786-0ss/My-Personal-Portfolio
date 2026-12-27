@@ -2,17 +2,38 @@ import { CAMERA_PRESETS, LIGHTING_MOODS } from '../config/constants.js';
 
 export function mountControlsPanel(root, callbacks) {
   const toggleBtn = document.createElement('button');
+  toggleBtn.type = 'button';
   toggleBtn.className = 'hud-toggle-btn';
   toggleBtn.textContent = 'Controls';
 
   const panel = document.createElement('aside');
-  panel.className = 'hud-panel';
+  panel.className = 'hud-panel is-hidden';
 
   toggleBtn.addEventListener('click', () => {
     panel.classList.toggle('is-hidden');
   });
 
-  // 1. Camera Presets
+  // 0. Experience Mode Switch
+  const modeSection = document.createElement('div');
+  modeSection.className = 'hud-section';
+  modeSection.innerHTML = `<div class="hud-section-title">Experience Mode</div>`;
+  const modeBtn = document.createElement('button');
+  modeBtn.type = 'button';
+  modeBtn.className = 'hud-btn active full-width';
+  modeBtn.textContent = 'Exit to Free Orbit';
+  modeBtn.addEventListener('click', () => callbacks.onToggleCinematic());
+  modeSection.appendChild(modeBtn);
+
+  const openMacBtn = document.createElement('button');
+  openMacBtn.type = 'button';
+  openMacBtn.className = 'hud-btn full-width';
+  openMacBtn.textContent = 'Open macOS Monitor';
+  openMacBtn.addEventListener('click', () => {
+    if (callbacks.onOpenMacMonitor) callbacks.onOpenMacMonitor();
+  });
+  modeSection.appendChild(openMacBtn);
+
+  // 1. Camera Views
   const camSection = document.createElement('div');
   camSection.className = 'hud-section';
   camSection.innerHTML = `<div class="hud-section-title">Camera Views</div>`;
@@ -22,6 +43,7 @@ export function mountControlsPanel(root, callbacks) {
 
   Object.entries(CAMERA_PRESETS).forEach(([key, preset], idx) => {
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.className = `hud-btn${idx === 0 ? ' active' : ''}`;
     btn.textContent = preset.label;
     btn.addEventListener('click', () => {
@@ -44,6 +66,7 @@ export function mountControlsPanel(root, callbacks) {
 
   Object.entries(LIGHTING_MOODS).forEach(([key, mood], idx) => {
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.className = `hud-btn${idx === 0 ? ' active' : ''}`;
     btn.textContent = mood.label;
     btn.addEventListener('click', () => {
@@ -56,7 +79,7 @@ export function mountControlsPanel(root, callbacks) {
   });
   moodSection.appendChild(moodGrid);
 
-  // 3. Sliders
+  // 3. Studio Sliders
   const sliderSection = document.createElement('div');
   sliderSection.className = 'hud-section';
   sliderSection.innerHTML = `<div class="hud-section-title">Studio Tuning</div>`;
@@ -87,12 +110,49 @@ export function mountControlsPanel(root, callbacks) {
   }
 
   sliderSection.append(
-    createSlider('Venetian Blinds Tilt', 0, 75, 26, 1, '°', callbacks.onBlindsTilt),
+    createSlider('Venetian Blinds Tilt', 0, 75, 22, 1, '°', callbacks.onBlindsTilt),
     createSlider('Warm LED Strips', 0, 150, 100, 5, '%', (v) => callbacks.onLedStrength(v / 100)),
-    createSlider('Chair Swivel', -180, 180, 0, 5, '°', callbacks.onChairSwivel)
+    createSlider('Chair Swivel', -180, 180, 0, 5, '°', callbacks.onChairSwivel),
+    createSlider('Character Turn', -180, 180, 0, 5, '°', callbacks.onCharacterTurn),
+    createSlider('Walk Pace', 0.5, 1.8, 1.0, 0.1, 'x', callbacks.onWalkPace)
   );
 
-  // 4. Power & Light Toggles
+  // 4. Character Locomotion & 360° Chair Sit
+  const charSection = document.createElement('div');
+  charSection.className = 'hud-section';
+  charSection.innerHTML = `<div class="hud-section-title">Character Locomotion</div>`;
+
+  const walkGrid = document.createElement('div');
+  walkGrid.className = 'btn-grid three-col';
+  const walkModes = [
+    { id: 'patrol', label: 'Patrol' },
+    { id: 'manual', label: 'Manual' },
+    { id: 'idle', label: 'Idle' }
+  ];
+  const walkButtons = [];
+  walkModes.forEach((m, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `hud-btn${idx === 0 ? ' active' : ''}`;
+    btn.textContent = m.label;
+    btn.addEventListener('click', () => {
+      walkButtons.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      callbacks.onWalkMode(m.id);
+    });
+    walkButtons.push(btn);
+    walkGrid.appendChild(btn);
+  });
+
+  const sitBtn = document.createElement('button');
+  sitBtn.type = 'button';
+  sitBtn.className = 'hud-btn full-width';
+  sitBtn.textContent = 'Sit on Chair';
+  sitBtn.addEventListener('click', () => callbacks.onToggleSit());
+
+  charSection.append(walkGrid, sitBtn);
+
+  // 5. Device & Wall Toggles
   const toggleSection = document.createElement('div');
   toggleSection.className = 'hud-section';
   toggleSection.innerHTML = `<div class="hud-section-title">Devices & Accents</div>`;
@@ -112,16 +172,30 @@ export function mountControlsPanel(root, callbacks) {
   }
 
   toggleSection.append(
+    createToggle('Show Character', true, callbacks.onShowCharacter),
     createToggle('PC Tower & Ultrawide', true, callbacks.onPCPower),
     createToggle('Architect Desk Lamp', true, callbacks.onDeskLamp),
-    createToggle('Neon </> Wall Sign', true, callbacks.onNeonSign)
+    createToggle('Neon </> Wall Sign', true, callbacks.onNeonSign),
+    createToggle('Skill Display Wall', true, callbacks.onSkillWallPower)
   );
 
-  panel.append(camSection, moodSection, sliderSection, toggleSection);
+  panel.append(modeSection, camSection, moodSection, sliderSection, charSection, toggleSection);
 
-  const hint = document.createElement('div');
-  hint.className = 'hud-hint';
-  hint.textContent = 'Drag to orbit · Scroll to zoom · Right-drag to pan';
+  const orbitHint = document.createElement('div');
+  orbitHint.className = 'hud-hint is-hidden';
+  orbitHint.textContent = 'Drag to orbit · Click floor to walk · Click chair to sit · WASD to steer';
 
-  root.append(toggleBtn, panel, hint);
+  root.append(toggleBtn, panel, orbitHint);
+
+  return {
+    setCinematicActive(isCinematic) {
+      modeBtn.textContent = isCinematic ? 'Exit to Free Orbit' : 'Replay Cinematic Sequence';
+      modeBtn.classList.toggle('active', isCinematic);
+      orbitHint.classList.toggle('is-hidden', isCinematic);
+    },
+    setSitButtonState(isSeated) {
+      sitBtn.textContent = isSeated ? 'Stand Up from Chair' : 'Sit on Chair';
+      sitBtn.classList.toggle('active', isSeated);
+    }
+  };
 }

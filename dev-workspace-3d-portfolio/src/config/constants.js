@@ -15,16 +15,32 @@ export const DESK = {
   z: -1.96
 };
 
+export const CHAIR_POS = {
+  x: 0.0,
+  y: 0.018,
+  z: -1.16
+};
+
 export const CAMERA_PRESETS = {
   studio: {
     label: 'Full Studio',
     position: [0.0, 1.48, 2.35],
     target: [0.0, 1.05, -1.75]
   },
+  avatar: {
+    label: 'Developer Avatar',
+    position: [1.15, 1.32, 0.92],
+    target: [0.55, 1.02, -0.55]
+  },
   desktop: {
     label: 'Desktop Setup',
     position: [0.0, 1.32, -0.45],
     target: [0.0, 1.08, -2.02]
+  },
+  imac: {
+    label: 'macOS Monitor',
+    position: [0.46, 1.18, -0.92],
+    target: [0.86, 1.05, -1.98]
   },
   chair: {
     label: 'Office Chair',
@@ -41,10 +57,10 @@ export const CAMERA_PRESETS = {
     position: [0.15, 1.72, 0.45],
     target: [0.15, 1.65, -2.35]
   },
-  bookshelf: {
-    label: 'Bookshelf',
-    position: [1.1, 1.35, 0.35],
-    target: [2.75, 1.25, -1.65]
+  skills: {
+    label: 'Skill Display',
+    position: [0.35, 1.48, -0.35],
+    target: [3.16, 1.44, -0.35]
   }
 };
 
@@ -85,4 +101,19 @@ export const LIGHTING_MOODS = {
     beamOpacity: 0.02,
     exposure: 0.96
   }
+};
+
+export const CINEMATIC_STATES = {
+  APPROACH_SKILL_WALL: 'APPROACH_SKILL_WALL',
+  SKILL_WALL_INTERACTIVE_PAUSE: 'SKILL_WALL_INTERACTIVE_PAUSE',
+  CONTINUE_INVITATION: 'CONTINUE_INVITATION',
+  RESUME_JOURNEY: 'RESUME_JOURNEY'
+};
+
+export const TIMELINE = {
+  ACT1_END: 0.44,
+  MONITOR_ENTRY_END: 0.64,
+  HERO_HOLD_END: 0.72,
+  SKILL_WALL_PAUSE_PROGRESS: 0.86,
+  END: 1.0
 };

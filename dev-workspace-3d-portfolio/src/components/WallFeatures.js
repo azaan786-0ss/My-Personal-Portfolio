@@ -10,9 +10,7 @@ export function createWallFeatures() {
   const ledMaterials = [];
   const matteDark = new THREE.MeshStandardMaterial({ color: 0x181a1f, roughness: 0.6, metalness: 0.25 });
 
-  // =========================================================================
-  // 1. Floating Top-Left Wall Shelf (Pothos, Books, Funko Pop, Vintage Camera)
-  // =========================================================================
+  // 1. Floating Top-Left Wall Shelf
   const shelfGroup = new THREE.Group();
   shelfGroup.position.set(-0.68, 2.02, wallZ + 0.12);
 
@@ -21,7 +19,6 @@ export function createWallFeatures() {
   shelfBoard.receiveShadow = true;
   shelfGroup.add(shelfBoard);
 
-  // Under-shelf warm LED strip + bounce light
   const shelfLedMat = new THREE.MeshStandardMaterial({
     color: 0xffd7a8,
     emissive: 0xffa042,
@@ -32,7 +29,7 @@ export function createWallFeatures() {
   shelfLed.position.set(0, -0.022, -0.07);
   shelfGroup.add(shelfLed);
 
-  // Trailing Potted Pothos (Left side of shelf)
+  // Trailing Potted Pothos
   const pot = new THREE.Mesh(
     new THREE.CylinderGeometry(0.068, 0.056, 0.12, 16),
     new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.7 })
@@ -62,7 +59,7 @@ export function createWallFeatures() {
     shelfGroup.add(leaf);
   }
 
-  // Curated Books on Shelf
+  // Curated Books
   const bookPalette = [0xc2410c, 0x1e293b, 0xe7e5e4, 0x334155, 0x78350f, 0x475569];
   for (let i = 0; i < 6; i++) {
     const h = 0.18 + (i % 3) * 0.025;
@@ -75,7 +72,7 @@ export function createWallFeatures() {
     shelfGroup.add(book);
   }
 
-  // Stylized Developer Funko Pop Figurine
+  // Stylized Developer Figurine
   const popGroup = new THREE.Group();
   popGroup.position.set(0.28, 0.019, 0.01);
   const popBody = new THREE.Mesh(
@@ -110,9 +107,7 @@ export function createWallFeatures() {
   shelfGroup.add(camBody, camLens);
   group.add(shelfGroup);
 
-  // =========================================================================
-  // 2. Perforated Pegboard Unit (Hanging Headphones & Two Polaroids)
-  // =========================================================================
+  // 2. Perforated Pegboard Unit
   const pegGroup = new THREE.Group();
   pegGroup.position.set(0.84, 1.56, wallZ + 0.02);
 
@@ -121,7 +116,6 @@ export function createWallFeatures() {
   pegBoard.receiveShadow = true;
   pegGroup.add(pegBoard);
 
-  // Hanging Over-Ear Headphones
   const hangBand = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.013, 10, 24, Math.PI), matteDark);
   hangBand.position.set(0, 0.11, 0.038);
   const hangCupL = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.035, 16), matteDark);
@@ -131,7 +125,6 @@ export function createWallFeatures() {
   hangCupR.position.x = 0.076;
   pegGroup.add(hangBand, hangCupL, hangCupR);
 
-  // Two Pinned Polaroids
   [0, 1].forEach((idx) => {
     const photo = new THREE.Mesh(
       new THREE.PlaneGeometry(0.13, 0.155),
@@ -143,9 +136,7 @@ export function createWallFeatures() {
   });
   group.add(pegGroup);
 
-  // =========================================================================
   // 3. Framed </> Neon Wall Sign
-  // =========================================================================
   const neonGroup = new THREE.Group();
   neonGroup.position.set(1.52, 1.66, wallZ + 0.025);
 

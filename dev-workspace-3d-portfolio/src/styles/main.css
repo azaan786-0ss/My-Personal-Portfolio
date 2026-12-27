@@ -1,17 +1,75 @@
-:root {
-  --bg-panel: rgba(18, 20, 23, 0.82);
-  --border-subtle: rgba(255, 255, 255, 0.1);
-  --text-primary: #f1f3f5;
-  --text-muted: #9aa0a6;
-  --accent: #f59e0b;
-  --accent-soft: rgba(245, 158, 11, 0.18);
-  --radius: 10px;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Ensure borders, buttons, and lists render cleanly inside the macOS monitor overlay */
+  :where(#monitor-overlay-root) *,
+  :where(#monitor-overlay-root) *::before,
+  :where(#monitor-overlay-root) *::after {
+    border-width: 0;
+    border-style: solid;
+    border-color: #e5e7eb;
+  }
+
+  :where(#monitor-overlay-root) button,
+  :where(#monitor-overlay-root) a {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  :where(#monitor-overlay-root) button {
+    background-color: transparent;
+    background-image: none;
+    cursor: pointer;
+  }
+
+  :where(#monitor-overlay-root) ul {
+    list-style: none;
+  }
+
+  :where(#monitor-overlay-root) svg {
+    display: block;
+  }
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+.imac-hover-pill {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(215, 184, 236, 0.45);
+  background: rgba(35, 25, 52, 0.9);
+  color: #fdf2f0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(8px);
+  transform: translate(-50%, -140%);
+  transition: opacity 0.16s ease;
+  white-space: nowrap;
+}
+
+:root {
+  --bg-panel: rgba(16, 18, 22, 0.84);
+  --bg-surface: rgba(12, 13, 17, 0.94);
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --text-primary: #f5f3ee;
+  --text-muted: #9ca3af;
+  --accent: #f59e0b;
+  --accent-soft: rgba(245, 158, 11, 0.16);
+  --radius: 12px;
 }
 
 html,
@@ -19,7 +77,7 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #0e0f12;
+  background: #0d0e12;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
@@ -32,11 +90,400 @@ body {
   height: 100%;
 }
 
+.is-hidden {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(8px);
+}
+
+/* =========================================================================
+   Portfolio Hero Overlay (Act 2 — Inside the Monitor)
+   ========================================================================= */
+.portfolio-hero {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 42%, rgba(26, 28, 34, 0.94) 0%, rgba(12, 13, 17, 0.98) 72%);
+}
+
+.hero-inner {
+  max-width: 780px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.hero-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.hero-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: clamp(32px, 5.4vw, 62px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.hero-line {
+  display: block;
+}
+
+.hero-line.accent {
+  color: #fde68a;
+}
+
+.hero-subtitle {
+  max-width: 560px;
+  font-size: clamp(15px, 1.5vw, 19px);
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+/* =========================================================================
+   Cinematic Scroll Progress HUD
+   ========================================================================= */
+.cinematic-hud {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 8px 14px;
+  backdrop-filter: blur(12px);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.cinematic-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.7);
+}
+
+.cinematic-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.timeline-track {
+  position: relative;
+  width: 112px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.timeline-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 0.08s linear;
+}
+
+.timeline-notch {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.skip-orbit-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.skip-orbit-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* =========================================================================
+   Skill Wall Exhibition Inspector & Minimal Continuation Invitation
+   ========================================================================= */
+.skill-inspector {
+  position: fixed;
+  left: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 286px;
+  z-index: 16;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 20px;
+  backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.inspector-eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.inspector-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.inspector-desc {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.inspector-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 12px;
+}
+
+.meta-pill {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.meta-score {
+  color: #fde68a;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.inspector-hint {
+  font-size: 11px;
+  color: #6b7280;
+  padding-top: 4px;
+}
+
+.continue-invitation {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 19;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  background: rgba(16, 18, 22, 0.88);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  border-radius: 14px;
+  padding: 13px 18px;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.continue-invitation.is-hidden {
+  transform: translate(-50%, 14px);
+}
+
+.invite-heading {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.invite-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.invite-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.continue-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  color: #fde68a;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.continue-btn:hover {
+  background: rgba(245, 158, 11, 0.28);
+  transform: translateY(-1px);
+}
+
+.invite-hint-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.invite-hint {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.invite-threshold-track {
+  width: 48px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.invite-threshold-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+}
+
+/* =========================================================================
+   Mobile Touch-Friendly Skills Sheet (< 768px)
+   ========================================================================= */
+.mobile-skills-sheet {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 14px;
+  max-height: 62vh;
+  z-index: 25;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  backdrop-filter: blur(18px);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.mobile-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mobile-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.mobile-tab-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mobile-tab-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: #fde68a;
+}
+
+.mobile-skill-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mobile-skill-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.mobile-skill-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.mobile-skill-top span {
+  color: #fde68a;
+  font-weight: 600;
+}
+
+.mobile-skill-card p {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+/* =========================================================================
+   Studio Controls Drawer (Free Orbit + Tuning)
+   ========================================================================= */
 .hud-toggle-btn {
   position: fixed;
   top: 16px;
   right: 16px;
-  z-index: 20;
+  z-index: 22;
   background: var(--bg-panel);
   color: var(--text-primary);
   border: 1px solid var(--border-subtle);
@@ -48,7 +495,7 @@ body {
   text-transform: uppercase;
   cursor: pointer;
   backdrop-filter: blur(12px);
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition: border-color 0.2s ease;
 }
 
 .hud-toggle-btn:hover {
@@ -59,10 +506,10 @@ body {
   position: fixed;
   top: 58px;
   right: 16px;
-  width: 280px;
+  width: 286px;
   max-height: calc(100vh - 76px);
   overflow-y: auto;
-  z-index: 19;
+  z-index: 21;
   background: var(--bg-panel);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius);
@@ -72,12 +519,6 @@ body {
   flex-direction: column;
   gap: 14px;
   transition: opacity 0.22s ease, transform 0.22s ease;
-}
-
-.hud-panel.is-hidden {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-8px);
 }
 
 .hud-section {
@@ -116,6 +557,10 @@ body {
   transition: all 0.18s ease;
 }
 
+.hud-btn.full-width {
+  width: 100%;
+}
+
 .hud-btn:hover {
   background: rgba(255, 255, 255, 0.09);
 }
@@ -136,7 +581,6 @@ body {
   display: flex;
   justify-content: space-between;
   font-size: 12px;
-  color: var(--text-primary);
 }
 
 .slider-header span:last-child {
@@ -155,7 +599,7 @@ input[type="range"] {
   align-items: center;
   justify-content: space-between;
   font-size: 12px;
-  padding: 4px 0;
+  padding: 3px 0;
 }
 
 .toggle-switch {
@@ -193,7 +637,7 @@ input[type="range"] {
   position: fixed;
   left: 16px;
   bottom: 16px;
-  z-index: 10;
+  z-index: 15;
   font-size: 11px;
   color: var(--text-muted);
   background: var(--bg-panel);
@@ -201,4 +645,14 @@ input[type="range"] {
   border-radius: 6px;
   padding: 6px 10px;
   backdrop-filter: blur(8px);
+}
+
+@media (max-width: 767px) {
+  .skill-inspector,
+  .continue-invitation {
+    display: none;
+  }
+  .timeline-track {
+    width: 68px;
+  }
 }

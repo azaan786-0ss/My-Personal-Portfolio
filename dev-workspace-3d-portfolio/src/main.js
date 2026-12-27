@@ -1,14 +1,19 @@
+import * as THREE from 'three';
 import './styles/main.css';
 import { SceneManager } from './core/SceneManager.js';
 import { CameraController } from './core/CameraController.js';
+import { CinematicController } from './core/CinematicController.js';
 import { LightingManager } from './lighting/LightingManager.js';
 import { createRoomBox } from './components/RoomBox.js';
-import { createBookshelf } from './components/Bookshelf.js';
 import { createMainFurniture } from './components/MainFurniture.js';
 import { createDesktopHardware } from './components/DesktopHardware.js';
 import { createWallFeatures } from './components/WallFeatures.js';
+import { createSkillDisplayWall } from './components/SkillDisplayWall.js';
 import { createPlantsAndAccents } from './components/PlantsAndAccents.js';
+import { createDeveloperCharacter } from './components/DeveloperCharacter.js';
 import { mountControlsPanel } from './ui/ControlsPanel.js';
+import { mountCinematicOverlays } from './ui/CinematicOverlays.js';
+import { mountMonitorOverlay } from './ui/MonitorOverlay.jsx';
 
 function bootstrap() {
   const container = document.getElementById('canvas-container');
@@ -17,40 +22,105 @@ function bootstrap() {
   const sceneManager = new SceneManager(container);
   const cameraController = new CameraController(sceneManager.camera, sceneManager.controls);
 
-  // Assemble all 6 architectural & studio stages
+  // Assemble All Environment Stages, Right-Wall Skill Exhibition & Developer Avatar
   const roomBox = createRoomBox();
-  const bookshelf = createBookshelf();
   const furniture = createMainFurniture();
   const hardware = createDesktopHardware();
   const wallFeatures = createWallFeatures();
+  const skillWall = createSkillDisplayWall();
   const plants = createPlantsAndAccents();
+  const character = createDeveloperCharacter(sceneManager.scene, () => furniture.getChairYaw());
 
   sceneManager.scene.add(
     roomBox.group,
-    bookshelf.group,
     furniture.group,
     hardware.group,
     wallFeatures.group,
-    plants.group
+    skillWall.group,
+    plants.group,
+    character.root
   );
 
   const allLedMaterials = [
     ...roomBox.ledMaterials,
-    ...bookshelf.ledMaterials,
     ...furniture.ledMaterials,
-    ...wallFeatures.ledMaterials
+    ...wallFeatures.ledMaterials,
+    ...skillWall.ledMaterials
   ];
 
   const lighting = new LightingManager(sceneManager.scene, sceneManager.renderer, allLedMaterials);
 
   let pcPowerOn = true;
+  let controlsUI = null;
 
-  // Set default camera view
-  cameraController.goTo('studio', true);
+  // Mount Cinematic Overlays & Hero Reveal
+  const overlays = mountCinematicOverlays(uiRoot, {
+    onExitToFreeOrbit: () => {
+      cinematic.exitToFreeOrbit();
+      controlsUI.setCinematicActive(false);
+      cameraController.goTo('studio', false);
+    },
+    onContinueJourney: () => {
+      cinematic.resumeJourney();
+    },
+    onSelectSkillCategory: (idx) => {
+      skillWall.setActiveCategory(idx);
+    }
+  });
 
-  // Mount interactive HUD
-  mountControlsPanel(uiRoot, {
-    onCameraSelect: (key) => cameraController.goTo(key),
+  // Mount 3-Act Cinematic Controller (starts in Cinematic Mode)
+  const cinematic = new CinematicController({
+    sceneManager,
+    character,
+    hardware,
+    skillWall,
+    furniture,
+    overlays
+  });
+
+  const domEl = sceneManager.renderer.domElement;
+  let prevControlsEnabled = false;
+  const hoverPill = document.createElement('div');
+  hoverPill.className = 'imac-hover-pill is-hidden';
+  hoverPill.textContent = 'macOS Portfolio · Click to open';
+  uiRoot.appendChild(hoverPill);
+
+  const monitorOverlay = mountMonitorOverlay({
+    onOpenChange: (isOpen) => {
+      cinematic.setInteractionLocked(isOpen);
+      if (isOpen) {
+        prevControlsEnabled = sceneManager.controls.enabled;
+        sceneManager.controls.enabled = false;
+        hardware.setImacHovered(false);
+        hardware.setUltrawideHovered(false);
+        hoverPill.classList.add('is-hidden');
+        domEl.style.cursor = 'default';
+      } else {
+        sceneManager.controls.enabled = !cinematic.active ? true : prevControlsEnabled;
+      }
+    }
+  });
+
+  // Mount Collapsible Studio Controls HUD
+  controlsUI = mountControlsPanel(uiRoot, {
+    onOpenMacMonitor: () => monitorOverlay.open(),
+    onToggleCinematic: () => {
+      if (cinematic.active) {
+        cinematic.exitToFreeOrbit();
+        controlsUI.setCinematicActive(false);
+        cameraController.goTo('studio', false);
+      } else {
+        cinematic.enterCinematic(true);
+        controlsUI.setCinematicActive(true);
+      }
+    },
+    onCameraSelect: (key) => {
+      if (cinematic.active) {
+        cinematic.exitToFreeOrbit();
+        controlsUI.setCinematicActive(false);
+      }
+      cameraController.goTo(key, false, key === 'avatar' ? character.root.position : null);
+    },
     onMoodSelect: (mood) => lighting.setMood(mood),
     onBlindsTilt: (deg) => {
       roomBox.setBlindsTilt(deg);
@@ -58,20 +128,195 @@ function bootstrap() {
     },
     onLedStrength: (val) => lighting.setLedIntensity(val),
     onChairSwivel: (deg) => furniture.setChairSwivel(deg),
+    onCharacterTurn: (deg) => character.setTurnDegrees(deg),
+    onWalkPace: (pace) => character.setWalkPace(pace),
+    onWalkMode: (mode) => {
+      if (cinematic.active) {
+        cinematic.exitToFreeOrbit();
+        controlsUI.setCinematicActive(false);
+      }
+      character.setMode(mode);
+    },
+    onToggleSit: () => {
+      if (cinematic.active) {
+        cinematic.exitToFreeOrbit();
+        controlsUI.setCinematicActive(false);
+      }
+      character.toggleSit();
+    },
+    onShowCharacter: (v) => character.setVisible(v),
     onPCPower: (isOn) => {
       pcPowerOn = isOn;
       furniture.setPCPower(isOn);
       hardware.setDisplayPower(isOn);
     },
     onDeskLamp: (isOn) => hardware.setDeskLamp(isOn),
-    onNeonSign: (isOn) => wallFeatures.setNeonSign(isOn)
+    onNeonSign: (isOn) => wallFeatures.setNeonSign(isOn),
+    onSkillWallPower: (isOn) => skillWall.setPower(isOn)
   });
 
-  // Register frame updates
+  cinematic.enterCinematic(true);
+  controlsUI.setCinematicActive(true);
+
+  // =========================================================================
+  // 3D Raycasting: Interactive Skill Wall Hover/Click + Free-Orbit Floor/Chair
+  // =========================================================================
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  let pointerDownPos = { x: 0, y: 0 };
+
+  function updatePointerNDC(e) {
+    const rect = domEl.getBoundingClientRect();
+    pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  }
+
+  function canInteractWithMonitors() {
+    if (monitorOverlay.isOpen()) return false;
+    return !cinematic.active || cinematic.currentProgress < 0.56;
+  }
+
+  domEl.addEventListener('pointermove', (e) => {
+    if (monitorOverlay.isOpen()) {
+      hardware.setImacHovered(false);
+      hardware.setUltrawideHovered(false);
+      hoverPill.classList.add('is-hidden');
+      domEl.style.cursor = 'default';
+      return;
+    }
+
+    updatePointerNDC(e);
+    raycaster.setFromCamera(pointer, sceneManager.camera);
+
+    // 1. Ultrawide & secondary iMac macOS Monitor hover cue
+    if (canInteractWithMonitors()) {
+      const imacHits = raycaster.intersectObjects(hardware.imacHitMeshes, false);
+      const ultrawideHits = imacHits.length === 0
+        ? raycaster.intersectObjects(hardware.ultrawideHitMeshes, false)
+        : [];
+
+      if (imacHits.length > 0 || ultrawideHits.length > 0) {
+        hardware.setImacHovered(imacHits.length > 0);
+        hardware.setUltrawideHovered(ultrawideHits.length > 0);
+        skillWall.clearHover();
+        hoverPill.style.left = `${e.clientX}px`;
+        hoverPill.style.top = `${e.clientY}px`;
+        hoverPill.classList.remove('is-hidden');
+        domEl.style.cursor = 'pointer';
+        return;
+      }
+    }
+    hardware.setImacHovered(false);
+    hardware.setUltrawideHovered(false);
+    hoverPill.classList.add('is-hidden');
+
+    // 2. Skill Display Wall hover
+    if (!cinematic.isSkillWallInteractive()) {
+      skillWall.clearHover();
+      domEl.style.cursor = 'default';
+      return;
+    }
+    const hits = raycaster.intersectObject(skillWall.displayMesh, false);
+    if (hits.length > 0 && hits[0].uv) {
+      const hit = skillWall.handleHoverUV(hits[0].uv);
+      domEl.style.cursor = hit ? 'pointer' : 'default';
+      if (cinematic.active && hit) {
+        overlays.showSkillInspector(true, hit.category, hit.item || null);
+      }
+    } else {
+      skillWall.clearHover();
+      domEl.style.cursor = 'default';
+    }
+  });
+
+  domEl.addEventListener('pointerdown', (e) => {
+    pointerDownPos = { x: e.clientX, y: e.clientY };
+  });
+
+  domEl.addEventListener('pointerup', (e) => {
+    if (monitorOverlay.isOpen()) return;
+    const moved = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+    if (moved > 6) return;
+
+    updatePointerNDC(e);
+    raycaster.setFromCamera(pointer, sceneManager.camera);
+
+    // 0. Click on the ultrawide or secondary iMac monitor -> open interactive React macOS Portfolio overlay
+    if (canInteractWithMonitors()) {
+      const monitorHits = raycaster.intersectObjects(
+        [...hardware.imacHitMeshes, ...hardware.ultrawideHitMeshes],
+        false
+      );
+      if (monitorHits.length > 0) {
+        monitorOverlay.open();
+        return;
+      }
+    }
+
+    // 1. Skill Display Wall clicks (active during Exhibition Pause & Free Orbit)
+    if (cinematic.isSkillWallInteractive()) {
+      const skillHits = raycaster.intersectObject(skillWall.displayMesh, false);
+      if (skillHits.length > 0 && skillHits[0].uv) {
+        const res = skillWall.handleClickUV(skillHits[0].uv);
+        if (res && cinematic.active) {
+          overlays.showSkillInspector(true, res.category, res.item || null);
+        }
+        return;
+      }
+    }
+
+    if (cinematic.active) return;
+
+    // 2. Direct 3D Click on Ergonomic Chair -> Sit / Stand
+    const chairHits = raycaster.intersectObject(furniture.chairRoot, true);
+    if (chairHits.length > 0) {
+      character.toggleSit();
+      return;
+    }
+
+    // 3. Click-to-Walk on Studio Floor / Rug
+    const floorHits = raycaster.intersectObjects(roomBox.walkableMeshes, false);
+    if (floorHits.length > 0) {
+      character.setManualDestination(floorHits[0].point);
+    }
+  });
+
+  // WASD / Arrow Keys for Free-Orbit Avatar Steering
+  const keyMap = {
+    KeyW: 'w',
+    ArrowUp: 'w',
+    KeyS: 's',
+    ArrowDown: 's',
+    KeyA: 'a',
+    ArrowLeft: 'a',
+    KeyD: 'd',
+    ArrowRight: 'd'
+  };
+
+  window.addEventListener('keydown', (e) => {
+    if (cinematic.active || monitorOverlay.isOpen()) return;
+    if (e.code in keyMap) {
+      character.setKey(keyMap[e.code], true);
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (e.code in keyMap) {
+      character.setKey(keyMap[e.code], false);
+    }
+  });
+
+  // =========================================================================
+  // Master Frame Loop
+  // =========================================================================
   sceneManager.registerUpdatable((delta, elapsed) => {
+    cinematic.update(delta);
     cameraController.update(delta);
     furniture.update(delta, pcPowerOn);
     lighting.update(elapsed);
+    character.update(delta, elapsed, (isSeated) => {
+      controlsUI.setSitButtonState(isSeated);
+    });
   });
 
   sceneManager.start();

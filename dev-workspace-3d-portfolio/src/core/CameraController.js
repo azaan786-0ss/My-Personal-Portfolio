@@ -14,12 +14,17 @@ export class CameraController {
     });
   }
 
-  goTo(presetKey, instant = false) {
+  goTo(presetKey, instant = false, dynamicTarget = null) {
     const preset = CAMERA_PRESETS[presetKey];
     if (!preset) return;
 
-    this.goalPos.set(...preset.position);
-    this.goalTarget.set(...preset.target);
+    if (presetKey === 'avatar' && dynamicTarget) {
+      this.goalTarget.set(dynamicTarget.x, 1.04, dynamicTarget.z);
+      this.goalPos.set(dynamicTarget.x + 0.65, 1.32, dynamicTarget.z + 1.48);
+    } else {
+      this.goalPos.set(...preset.position);
+      this.goalTarget.set(...preset.target);
+    }
 
     if (instant) {
       this.camera.position.copy(this.goalPos);
@@ -32,7 +37,7 @@ export class CameraController {
   }
 
   update(delta) {
-    if (!this.isTransitioning) return;
+    if (!this.isTransitioning || !this.controls.enabled) return;
     const alpha = 1 - Math.exp(-5.5 * delta);
     this.camera.position.lerp(this.goalPos, alpha);
     this.controls.target.lerp(this.goalTarget, alpha);

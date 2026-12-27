@@ -1,0 +1,352 @@
+import * as THREE from 'three';
+import { CINEMATIC_STATES, TIMELINE } from '../config/constants.js';
+
+function smoothstep(edge0, edge1, x) {
+  const t = THREE.MathUtils.clamp((x - edge0) / (edge1 - edge0), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
+export class CinematicController {
+  constructor({ sceneManager, character, hardware, skillWall, furniture, overlays }) {
+    this.sceneManager = sceneManager;
+    this.camera = sceneManager.camera;
+    this.controls = sceneManager.controls;
+    this.character = character;
+    this.hardware = hardware;
+    this.skillWall = skillWall;
+    this.furniture = furniture;
+    this.overlays = overlays;
+
+    this.active = true;
+    this.interactionLocked = false;
+    this.targetProgress = 0;
+    this.currentProgress = 0;
+
+    // 4-State Interactive Skill Wall Exhibition Machine
+    this.skillWallState = CINEMATIC_STATES.APPROACH_SKILL_WALL;
+    this.savedProgress = TIMELINE.SKILL_WALL_PAUSE_PROGRESS;
+    this.pauseEnteredAt = 0;
+    this.continueScrollAccum = 0;
+    this.continueTriggered = false;
+
+    this._buildCurves();
+    this._bindScrollInputs();
+  }
+
+  _buildCurves() {
+    // Act 1 (0 -> 0.44) & Act 2 (0.44 -> 0.64): Continuous Rear Establishing -> Over-Shoulder -> Monitor Entry
+    this.act12PosCurve = new THREE.CatmullRomCurve3(
+      [
+        new THREE.Vector3(0.0, 1.82, 1.62),     // Wide symmetrical rear view above seated developer
+        new THREE.Vector3(0.0, 1.48, 0.62),     // Lowering smoothly to eye level while dollying in
+        new THREE.Vector3(-0.34, 1.32, -0.34),  // Subtle diagonal shift behind left shoulder (Act 1 end)
+        new THREE.Vector3(-0.48, 1.24, -1.14),  // Three-quarter left sweep of ultrawide monitor
+        new THREE.Vector3(-0.18, 1.21, -1.58),  // Gliding horizontally to center of display
+        new THREE.Vector3(0.0, 1.2, -1.86)      // Pushing cleanly into the screen until bezels clear frame
+      ],
+      false,
+      'centripetal'
+    );
+
+    this.act12LookCurve = new THREE.CatmullRomCurve3(
+      [
+        new THREE.Vector3(0.0, 1.18, -1.78),
+        new THREE.Vector3(0.0, 1.22, -1.96),
+        new THREE.Vector3(-0.08, 1.21, -2.08),
+        new THREE.Vector3(-0.04, 1.2, -2.12),
+        new THREE.Vector3(0.0, 1.2, -2.14),
+        new THREE.Vector3(0.0, 1.2, -2.18)
+      ],
+      false,
+      'centripetal'
+    );
+
+    // Act 3 (0.72 -> 1.0): Pull back from Monitor -> Rightward Dolly -> Interactive Skill Wall Exhibition -> Wide 3/4 Finale
+    this.act3PosCurve = new THREE.CatmullRomCurve3(
+      [
+        new THREE.Vector3(0.0, 1.2, -1.86),     // Exit monitor smoothly
+        new THREE.Vector3(0.18, 1.28, -1.26),   // Pull back around right side of monitor
+        new THREE.Vector3(0.45, 1.42, -0.42),   // Rightward orbit revealing Skill Wall
+        new THREE.Vector3(0.62, 1.44, -0.35),   // Exact SKILL_WALL_INTERACTIVE_PAUSE sweet spot (~0.86)
+        new THREE.Vector3(-0.55, 1.56, 1.38)    // Stable 3/4 wide finale framing monitor, developer & Skill Wall
+      ],
+      false,
+      'centripetal'
+    );
+
+    this.act3LookCurve = new THREE.CatmullRomCurve3(
+      [
+        new THREE.Vector3(0.0, 1.2, -2.18),
+        new THREE.Vector3(0.85, 1.28, -1.65),
+        new THREE.Vector3(2.45, 1.4, -0.68),
+        new THREE.Vector3(3.16, 1.44, -0.35),   // Centered squarely on the interactive Skill Wall
+        new THREE.Vector3(1.18, 1.28, -1.12)    // Balanced wide composition of workstation + developer + Skill Wall
+      ],
+      false,
+      'centripetal'
+    );
+  }
+
+  _isMobile() {
+    return window.innerWidth < 768;
+  }
+
+  setInteractionLocked(locked) {
+    this.interactionLocked = locked;
+  }
+
+  _bindScrollInputs() {
+    this._onWheel = (e) => {
+      if (!this.active || this.interactionLocked) return;
+      e.preventDefault();
+      this._handleScrollDelta(e.deltaY);
+    };
+
+    let touchY = null;
+    this._onTouchStart = (e) => {
+      if (!this.active || this.interactionLocked || e.touches.length !== 1) return;
+      touchY = e.touches[0].clientY;
+    };
+    this._onTouchMove = (e) => {
+      if (!this.active || this.interactionLocked || touchY === null || e.touches.length !== 1) return;
+      const dy = (touchY - e.touches[0].clientY) * 2.2;
+      touchY = e.touches[0].clientY;
+      this._handleScrollDelta(dy);
+    };
+
+    this._onKeyDown = (e) => {
+      if (!this.active || this.interactionLocked) return;
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+        e.preventDefault();
+        this._handleScrollDelta(110);
+      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+        e.preventDefault();
+        this._handleScrollDelta(-110);
+      }
+    };
+
+    window.addEventListener('wheel', this._onWheel, { passive: false });
+    window.addEventListener('touchstart', this._onTouchStart, { passive: true });
+    window.addEventListener('touchmove', this._onTouchMove, { passive: true });
+    window.addEventListener('keydown', this._onKeyDown);
+  }
+
+  _handleScrollDelta(deltaY) {
+    // When Skill Wall interactive pause is active, lock the timeline and prevent scroll conflicts
+    if (
+      this.skillWallState === CINEMATIC_STATES.SKILL_WALL_INTERACTIVE_PAUSE ||
+      this.skillWallState === CINEMATIC_STATES.CONTINUE_INVITATION
+    ) {
+      // Allow scrolling UP to gently return back toward Act 2 if desired
+      if (deltaY < -30 && performance.now() - this.pauseEnteredAt > 450) {
+        this._exitSkillWallPauseToPrevious();
+        return;
+      }
+
+      // Guard against leftover scroll inertia immediately after entering pause
+      if (performance.now() - this.pauseEnteredAt < 650) return;
+
+      // Require deliberate downward scroll past continuation threshold
+      if (deltaY > 0 && this.skillWallState === CINEMATIC_STATES.CONTINUE_INVITATION) {
+        this.continueScrollAccum = Math.min(1, this.continueScrollAccum + deltaY / 520);
+        this.overlays.setContinueThresholdProgress(this.continueScrollAccum);
+        if (this.continueScrollAccum >= 1) {
+          this.resumeJourney();
+        }
+      }
+      return;
+    }
+
+    const next = THREE.MathUtils.clamp(this.targetProgress + deltaY * 0.00032, 0, TIMELINE.END);
+
+    // Detect crossing into the Skill Wall interactive exhibition pause point
+    if (
+      this.skillWallState === CINEMATIC_STATES.APPROACH_SKILL_WALL &&
+      this.targetProgress < TIMELINE.SKILL_WALL_PAUSE_PROGRESS &&
+      next >= TIMELINE.SKILL_WALL_PAUSE_PROGRESS
+    ) {
+      this.enterSkillWallPause();
+      return;
+    }
+
+    this.targetProgress = next;
+  }
+
+  enterSkillWallPause() {
+    this.savedProgress = TIMELINE.SKILL_WALL_PAUSE_PROGRESS;
+    this.targetProgress = this.savedProgress;
+    this.skillWallState = CINEMATIC_STATES.SKILL_WALL_INTERACTIVE_PAUSE;
+    this.pauseEnteredAt = performance.now();
+    this.continueScrollAccum = 0;
+    this.continueTriggered = false;
+
+    this.overlays.setContinueThresholdProgress(0);
+    if (this._isMobile()) {
+      this.overlays.showMobileSkillsSheet(true);
+    } else {
+      this.overlays.showSkillInspector(true, this.skillWall.getActiveCategory(), null);
+    }
+
+    // Reveal the minimal continuation invitation calmly after pause settles
+    clearTimeout(this._inviteTimer);
+    this._inviteTimer = setTimeout(() => {
+      if (this.active && this.skillWallState === CINEMATIC_STATES.SKILL_WALL_INTERACTIVE_PAUSE) {
+        this.skillWallState = CINEMATIC_STATES.CONTINUE_INVITATION;
+        this.overlays.showContinueInvitation(true);
+      }
+    }, 650);
+  }
+
+  _exitSkillWallPauseToPrevious() {
+    clearTimeout(this._inviteTimer);
+    this.skillWallState = CINEMATIC_STATES.APPROACH_SKILL_WALL;
+    this.continueScrollAccum = 0;
+    this.overlays.showContinueInvitation(false);
+    this.overlays.showSkillInspector(false);
+    this.overlays.showMobileSkillsSheet(false);
+    this.targetProgress = TIMELINE.SKILL_WALL_PAUSE_PROGRESS - 0.05;
+  }
+
+  resumeJourney() {
+    if (this.continueTriggered) return;
+    this.continueTriggered = true;
+    clearTimeout(this._inviteTimer);
+
+    this.skillWallState = CINEMATIC_STATES.RESUME_JOURNEY;
+    this.overlays.showContinueInvitation(false);
+    this.overlays.showSkillInspector(false);
+    this.overlays.showMobileSkillsSheet(false);
+
+    // Resume from the exact saved progress without restarting or jumping
+    this.currentProgress = this.savedProgress;
+    this.targetProgress = Math.min(TIMELINE.END, this.savedProgress + 0.075);
+  }
+
+  isSkillWallInteractive() {
+    return (
+      !this.active ||
+      this.skillWallState === CINEMATIC_STATES.SKILL_WALL_INTERACTIVE_PAUSE ||
+      this.skillWallState === CINEMATIC_STATES.CONTINUE_INVITATION
+    );
+  }
+
+  enterCinematic(resetToStart = true) {
+    this.active = true;
+    this.controls.enabled = false;
+    this.furniture.setChairSwivel(0);
+
+    if (resetToStart) {
+      this.targetProgress = 0;
+      this.currentProgress = 0;
+      this.skillWallState = CINEMATIC_STATES.APPROACH_SKILL_WALL;
+      this.continueScrollAccum = 0;
+      this.continueTriggered = false;
+    }
+
+    this.overlays.setCinematicMode(true);
+    this.overlays.showContinueInvitation(false);
+    this.overlays.showSkillInspector(false);
+    this.overlays.showMobileSkillsSheet(false);
+  }
+
+  exitToFreeOrbit() {
+    this.active = false;
+    clearTimeout(this._inviteTimer);
+    this.controls.enabled = true;
+    this.camera.fov = 45;
+    this.camera.updateProjectionMatrix();
+    this.sceneManager.setDepthOfField(2.2, 0.0);
+    this.hardware.setPortalOpacity(0);
+    this.skillWall.setRevealProgress(1);
+    this.character.releaseFromCinematic();
+
+    this.overlays.setCinematicMode(false);
+    this.overlays.updateHeroReveal(0);
+    this.overlays.showContinueInvitation(false);
+    this.overlays.showSkillInspector(false);
+    this.overlays.showMobileSkillsSheet(false);
+  }
+
+  update(delta) {
+    if (!this.active) return;
+
+    const damp = 1 - Math.exp(-5.2 * delta);
+    this.currentProgress = THREE.MathUtils.lerp(this.currentProgress, this.targetProgress, damp);
+    const p = this.currentProgress;
+
+    // 1. Camera Path, Lens & Depth of Field
+    const pos = new THREE.Vector3();
+    const look = new THREE.Vector3();
+    let fov = 46;
+    let dofFocus = 2.4;
+    let dofAperture = 0.0;
+
+    if (p <= TIMELINE.HERO_HOLD_END) {
+      const t12 = THREE.MathUtils.clamp(p / TIMELINE.MONITOR_ENTRY_END, 0, 1);
+      this.act12PosCurve.getPoint(t12, pos);
+      this.act12LookCurve.getPoint(t12, look);
+
+      // Act 1: 35mm wide (46°) -> 50mm close over-the-shoulder (37.5°), then gently opens into monitor
+      const act1Blend = smoothstep(0.0, TIMELINE.ACT1_END, p);
+      fov = THREE.MathUtils.lerp(46, 37.5, act1Blend);
+
+      // Subtle Bokeh DOF builds during Act 1 over-shoulder and fades cleanly before entering monitor
+      const dofIn = smoothstep(0.12, 0.42, p);
+      const dofOut = 1 - smoothstep(0.5, 0.6, p);
+      dofFocus = THREE.MathUtils.lerp(2.6, 1.35, act1Blend);
+      dofAperture = 0.00028 * dofIn * dofOut;
+    } else {
+      const t3 = THREE.MathUtils.clamp((p - TIMELINE.HERO_HOLD_END) / (TIMELINE.END - TIMELINE.HERO_HOLD_END), 0, 1);
+      this.act3PosCurve.getPoint(t3, pos);
+      this.act3LookCurve.getPoint(t3, look);
+
+      // Gradually widen to 50° for the 3/4 wide finale while keeping crisp focus on the Skill Wall
+      const widen = smoothstep(0.86, 1.0, p);
+      fov = THREE.MathUtils.lerp(39.5, 49.5, widen);
+      dofFocus = pos.distanceTo(look);
+      dofAperture = 0.00012 * (1 - smoothstep(0.82, 0.87, p));
+    }
+
+    this.camera.position.copy(pos);
+    this.camera.lookAt(look);
+    if (Math.abs(this.camera.fov - fov) > 0.02) {
+      this.camera.fov = fov;
+      this.camera.updateProjectionMatrix();
+    }
+    this.sceneManager.setDepthOfField(dofFocus, dofAperture);
+
+    // 2. Seamless Monitor Portal Layer & Portfolio Hero Reveal
+    const portalIn = smoothstep(0.55, 0.635, p);
+    const portalOut = 1 - smoothstep(0.715, 0.765, p);
+    const portalOpacity = portalIn * portalOut;
+    this.hardware.setPortalOpacity(portalOpacity);
+
+    const heroIn = smoothstep(0.61, 0.695, p);
+    const heroOut = 1 - smoothstep(0.715, 0.75, p);
+    this.overlays.updateHeroReveal(heroIn * heroOut, p);
+
+    // 3. Developer Typing, Posture Settle & Natural Head Turn toward Skill Wall
+    const typingWeight = 1 - smoothstep(0.3, 0.44, p);
+    const headTurnWeight = smoothstep(0.74, 0.86, p);
+    const headTurnRad = -0.46 * headTurnWeight; // Subtle ~26° rightward glance toward right wall
+    this.character.snapSeatedForCinematic(typingWeight, headTurnRad);
+
+    // 4. Progressive Skill Wall Architectural Reveal
+    const skillReveal = smoothstep(0.73, 0.85, p);
+    this.skillWall.setRevealProgress(skillReveal);
+
+    // 5. Update Scroll Progress HUD Label
+    let chapterLabel = 'Act I · The Studio';
+    if (p >= TIMELINE.ACT1_END && p < TIMELINE.HERO_HOLD_END) {
+      chapterLabel = 'Act II · Entering the Work';
+    } else if (
+      this.skillWallState === CINEMATIC_STATES.SKILL_WALL_INTERACTIVE_PAUSE ||
+      this.skillWallState === CINEMATIC_STATES.CONTINUE_INVITATION
+    ) {
+      chapterLabel = 'Act III · Skill Wall Exhibition';
+    } else if (p >= TIMELINE.HERO_HOLD_END) {
+      chapterLabel = 'Act III · Technical Architecture';
+    }
+    this.overlays.updateScrollProgress(p, chapterLabel);
+  }
+}
