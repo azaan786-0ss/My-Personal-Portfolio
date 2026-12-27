@@ -347,221 +347,612 @@ export function createPolaroidTexture(variant = 0) {
   return tex;
 }
 
-export function createMacOSMonitorTexture(width = 1024, height = 640) {
+export function createMacOSMonitorTexture(width = 3072, height = 1200) {
+  // Draw in crisp logical Retina coordinates scaled cleanly to the full canvas resolution
+  const logicalW = 1536;
+  const logicalH = 600;
+  const sx = width / logicalW;
+  const sy = height / logicalH;
+
   const { canvas, ctx } = makeCanvas(width, height);
-  const scaleX = width / 1024;
-  const rightEdge = width;
+  ctx.scale(sx, sy);
+  ctx.textBaseline = 'middle';
 
-  // Warm Pastel macOS wallpaper gradient (Deep Plum -> Soft Lavender -> Peach)
-  const bg = ctx.createLinearGradient(0, 0, width, height);
-  bg.addColorStop(0, '#231934');
-  bg.addColorStop(0.42, '#3E2B57');
-  bg.addColorStop(0.78, '#9A75BA');
-  bg.addColorStop(1, '#231934');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, width, height);
+  // 1. Realistic macOS Sonoma / Sequoia Coastal Twilight Wallpaper (zero lavender)
+  const sky = ctx.createLinearGradient(0, 0, logicalW, logicalH);
+  sky.addColorStop(0.0, '#07111E');
+  sky.addColorStop(0.32, '#10253F');
+  sky.addColorStop(0.62, '#194760');
+  sky.addColorStop(0.84, '#2B6274');
+  sky.addColorStop(1.0, '#0C1A2A');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, logicalW, logicalH);
 
-  // Soft radial pastel glows
-  const glow1 = ctx.createRadialGradient(180 * scaleX, 110, 10, 180 * scaleX, 110, 420 * scaleX);
-  glow1.addColorStop(0, 'rgba(251, 206, 190, 0.5)');
-  glow1.addColorStop(1, 'rgba(251, 206, 190, 0)');
-  ctx.fillStyle = glow1;
-  ctx.fillRect(0, 0, width, height);
+  // Warm sunset horizon glow (right-center)
+  const sunGlow = ctx.createRadialGradient(logicalW * 0.72, logicalH * 0.56, 20, logicalW * 0.72, logicalH * 0.56, 560);
+  sunGlow.addColorStop(0.0, 'rgba(244, 184, 128, 0.55)');
+  sunGlow.addColorStop(0.38, 'rgba(204, 122, 74, 0.34)');
+  sunGlow.addColorStop(0.72, 'rgba(42, 92, 118, 0.12)');
+  sunGlow.addColorStop(1.0, 'rgba(7, 17, 30, 0)');
+  ctx.fillStyle = sunGlow;
+  ctx.fillRect(0, 0, logicalW, logicalH);
 
-  const glow2 = ctx.createRadialGradient(860 * scaleX, 130, 10, 860 * scaleX, 130, 400 * scaleX);
-  glow2.addColorStop(0, 'rgba(215, 184, 236, 0.58)');
-  glow2.addColorStop(1, 'rgba(215, 184, 236, 0)');
-  ctx.fillStyle = glow2;
-  ctx.fillRect(0, 0, width, height);
+  // Cool coastal cyan-blue upper atmospheric bloom
+  const skyGlow = ctx.createRadialGradient(logicalW * 0.22, logicalH * 0.18, 10, logicalW * 0.22, logicalH * 0.18, 520);
+  skyGlow.addColorStop(0.0, 'rgba(92, 170, 214, 0.28)');
+  skyGlow.addColorStop(1.0, 'rgba(9, 20, 36, 0)');
+  ctx.fillStyle = skyGlow;
+  ctx.fillRect(0, 0, logicalW, logicalH);
 
-  // Layered pastel aurora waves
-  const drawWave = (yStart, yEnd, cp1x, cp1y, cp2x, cp2y, colorA, colorB) => {
-    const grad = ctx.createLinearGradient(0, yStart - 60, width, yEnd);
-    grad.addColorStop(0, colorA);
-    grad.addColorStop(1, colorB);
+  // Layered realistic coastal mountain ridges & silky waves
+  const drawRidge = (pts, topCol, botCol, yTop) => {
+    const grad = ctx.createLinearGradient(0, yTop, 0, logicalH);
+    grad.addColorStop(0, topCol);
+    grad.addColorStop(1, botCol);
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.moveTo(0, yStart);
-    ctx.bezierCurveTo(cp1x * scaleX, cp1y, cp2x * scaleX, cp2y, width, yEnd);
-    ctx.lineTo(width, height);
-    ctx.lineTo(0, height);
+    ctx.moveTo(0, pts[0][1]);
+    for (let i = 1; i < pts.length; i += 2) {
+      ctx.quadraticCurveTo(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
+    }
+    ctx.lineTo(logicalW, logicalH);
+    ctx.lineTo(0, logicalH);
     ctx.closePath();
     ctx.fill();
   };
 
-  drawWave(250, 170, 280, 130, 660, 340, 'rgba(251, 206, 190, 0.36)', 'rgba(154, 117, 186, 0.38)');
-  drawWave(355, 275, 260, 260, 680, 460, 'rgba(59, 42, 84, 0.72)', 'rgba(235, 208, 216, 0.44)');
-  drawWave(460, 400, 300, 390, 720, 560, 'rgba(35, 25, 52, 0.9)', 'rgba(108, 78, 142, 0.78)');
+  drawRidge(
+    [[0, 290], [210, 215], [460, 265], [760, 195], [1040, 240], [1290, 182], [logicalW, 232]],
+    'rgba(22, 62, 86, 0.72)',
+    'rgba(9, 26, 44, 0.92)',
+    182
+  );
+  drawRidge(
+    [[0, 368], [260, 298], [560, 355], [870, 282], [1160, 344], [1380, 295], [logicalW, 338]],
+    'rgba(17, 46, 68, 0.85)',
+    'rgba(7, 20, 34, 0.96)',
+    282
+  );
+  drawRidge(
+    [[0, 446], [300, 392], [620, 438], [940, 386], [1240, 430], [1420, 396], [logicalW, 424]],
+    'rgba(10, 26, 42, 0.94)',
+    'rgba(5, 11, 20, 0.99)',
+    386
+  );
 
-  // Top macOS Menu Bar
-  ctx.fillStyle = 'rgba(35, 25, 52, 0.76)';
-  ctx.fillRect(0, 0, width, 34);
-  ctx.fillStyle = 'rgba(215, 184, 236, 0.25)';
-  ctx.fillRect(0, 33, width, 1);
+  // Subtle horizon ocean shimmer line
+  const shimmer = ctx.createLinearGradient(logicalW * 0.42, 0, logicalW * 0.92, 0);
+  shimmer.addColorStop(0, 'rgba(244, 184, 128, 0)');
+  shimmer.addColorStop(0.5, 'rgba(248, 210, 165, 0.22)');
+  shimmer.addColorStop(1, 'rgba(244, 184, 128, 0)');
+  ctx.fillStyle = shimmer;
+  ctx.fillRect(logicalW * 0.42, 340, logicalW * 0.5, 2);
 
-  ctx.fillStyle = '#FDF2F0';
-  ctx.font = 'bold 16px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-  ctx.fillText('Finder', 46, 22);
-  ctx.font = '500 14px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-  ctx.fillStyle = 'rgba(241, 219, 247, 0.85)';
-  ctx.fillText('File   Edit   View   Go   Window   Help', 112, 22);
-  ctx.fillStyle = '#FDF2F0';
-  ctx.textAlign = 'right';
-  ctx.fillText('Portfolio OS  ·  Click to open', rightEdge - 20, 22);
-  ctx.textAlign = 'left';
+  // 2. Top macOS Frosted Menu Bar
+  const barH = 30;
+  ctx.fillStyle = 'rgba(14, 19, 28, 0.72)';
+  ctx.fillRect(0, 0, logicalW, barH);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+  ctx.fillRect(0, barH - 1, logicalW, 1);
 
-  // Apple-inspired minimal dot mark
-  ctx.fillStyle = '#FDF2F0';
+  // Crisp Apple icon mark
+  ctx.fillStyle = '#FFFFFF';
   ctx.beginPath();
-  ctx.arc(24, 18, 6, 0, Math.PI * 2);
+  ctx.arc(22, 16.5, 5.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(24.2, 9.2, 2.3, 1.3, -0.55, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(14, 19, 28, 0.85)';
+  ctx.beginPath();
+  ctx.arc(26.6, 15.2, 2.1, 0, Math.PI * 2);
   ctx.fill();
 
-  // Desktop Folder Icons on Right Side
-  const drawFolder = (x, y, label, highlighted = false) => {
-    if (highlighted) {
-      ctx.fillStyle = 'rgba(253, 242, 240, 0.18)';
-      ctx.strokeStyle = 'rgba(215, 184, 236, 0.85)';
-      ctx.lineWidth = 2;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 13px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif';
+  ctx.fillText('Finder', 42, 15.5);
+
+  ctx.font = '500 12.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+  const menuItems = ['File', 'Edit', 'View', 'Go', 'Window', 'Help'];
+  let mx = 98;
+  for (const label of menuItems) {
+    ctx.fillText(label, mx, 15.5);
+    mx += ctx.measureText(label).width + 20;
+  }
+
+  // Right status cluster (Wi-Fi, Battery, Search, Date/Time)
+  ctx.textAlign = 'right';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+  ctx.font = '500 12.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif';
+  ctx.fillText('Sun Dec 27   8:15 PM', logicalW - 18, 15.5);
+  ctx.textAlign = 'left';
+
+  // Search magnifier icon
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(logicalW - 168, 14.5, 4.2, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(logicalW - 165, 17.5);
+  ctx.lineTo(logicalW - 161.5, 21);
+  ctx.stroke();
+
+  // Wi-Fi waves
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+  ctx.lineWidth = 1.4;
+  [8, 5.2, 2.6].forEach((r) => {
+    ctx.beginPath();
+    ctx.arc(logicalW - 196, 19.5, r, Math.PI * 1.22, Math.PI * 1.78);
+    ctx.stroke();
+  });
+
+  // Battery pill
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.roundRect(logicalW - 238, 10.5, 22, 10, 2.5);
+  ctx.stroke();
+  ctx.fillStyle = '#34C759';
+  ctx.beginPath();
+  ctx.roundRect(logicalW - 236, 12.3, 16, 6.4, 1.3);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+  ctx.fillRect(logicalW - 215.5, 13.5, 1.8, 4);
+
+  // 3. Realistic Right-Side macOS Desktop Icons (Classic Blue Folders + White PDF)
+  const drawMacFolder = (x, y, label, selected = false, hasPersonBadge = false) => {
+    if (selected) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.48)';
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.roundRect(x - 14, y - 10, 104, 102, 12);
+      ctx.roundRect(x - 12, y - 8, 92, 92, 10);
       ctx.fill();
       ctx.stroke();
     }
+
     // Back tab
-    ctx.fillStyle = '#9A75BA';
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 4;
+    ctx.fillStyle = '#2B7FD6';
     ctx.beginPath();
-    ctx.roundRect(x, y, 76, 56, 8);
+    ctx.roundRect(x, y, 68, 50, 7);
     ctx.fill();
-    // Paper strip
-    ctx.fillStyle = 'rgba(253, 242, 240, 0.78)';
-    ctx.fillRect(x + 8, y + 7, 60, 10);
-    // Front face
-    const fGrad = ctx.createLinearGradient(0, y + 12, 0, y + 62);
-    fGrad.addColorStop(0, '#F1DBF7');
-    fGrad.addColorStop(0.35, '#D7B8EC');
-    fGrad.addColorStop(1, '#9A75BA');
+    ctx.fillRect(x, y - 4, 28, 14);
+    ctx.beginPath();
+    ctx.roundRect(x, y - 6, 29, 14, 5);
+    ctx.fill();
+    ctx.restore();
+
+    // Inner sheet edge
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.84)';
+    ctx.beginPath();
+    ctx.roundRect(x + 5, y + 7, 58, 9, 2);
+    ctx.fill();
+
+    // Classic macOS blue front plate
+    const fGrad = ctx.createLinearGradient(0, y + 11, 0, y + 54);
+    fGrad.addColorStop(0, '#78D2FA');
+    fGrad.addColorStop(0.28, '#46A9F0');
+    fGrad.addColorStop(1, '#1E73CE');
     ctx.fillStyle = fGrad;
     ctx.beginPath();
-    ctx.roundRect(x - 2, y + 12, 80, 50, 9);
+    ctx.roundRect(x - 2, y + 11, 72, 43, 8);
     ctx.fill();
-    // Label
-    ctx.fillStyle = '#FDF2F0';
-    ctx.font = '600 15px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+
+    // Top specular rim
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
+    ctx.fillRect(x + 5, y + 12.2, 58, 1.2);
+
+    if (hasPersonBadge) {
+      ctx.fillStyle = 'rgba(13, 56, 108, 0.55)';
+      ctx.beginPath();
+      ctx.arc(x + 34, y + 27, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x + 34, y + 41, 8.5, Math.PI, 0, false);
+      ctx.fill();
+    }
+
+    // Crisp label
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+    ctx.shadowBlur = 4;
+    ctx.shadowOffsetY = 1;
+    ctx.font = '600 12.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(label, x + 38, y + 81);
+    if (selected) {
+      const tw = ctx.measureText(label).width + 14;
+      ctx.fillStyle = '#0A84FF';
+      ctx.beginPath();
+      ctx.roundRect(x + 34 - tw / 2, y + 59, tw, 19, 4);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(label, x + 34, y + 68.5);
+    ctx.restore();
     ctx.textAlign = 'left';
   };
 
-  const folderX = rightEdge - 126;
-  drawFolder(folderX, 72, 'Portfolio', true);
-  drawFolder(folderX, 198, 'About Me', false);
+  drawMacFolder(logicalW - 118, 66, 'Portfolio', true, false);
+  drawMacFolder(logicalW - 118, 184, 'About Me', false, true);
 
-  // Resume.pdf icon
-  const rx = rightEdge - 114;
-  const ry = 324;
-  ctx.fillStyle = '#FDF2F0';
+  // Resume.pdf realistic document icon
+  const px = logicalW - 108;
+  const py = 298;
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetY = 4;
+  ctx.fillStyle = '#FFFFFF';
   ctx.beginPath();
-  ctx.roundRect(rx, ry, 52, 66, 6);
+  ctx.roundRect(px, py, 48, 62, 5);
   ctx.fill();
-  ctx.fillStyle = '#EBD0D8';
-  ctx.fillRect(rx + 10, ry + 18, 32, 4);
-  ctx.fillStyle = '#D7B8EC';
-  ctx.fillRect(rx + 10, ry + 28, 24, 4);
-  ctx.fillStyle = '#9A75BA';
+  ctx.restore();
+  // Folded corner
+  ctx.fillStyle = '#E5E7EB';
   ctx.beginPath();
-  ctx.roundRect(rx + 8, ry + 42, 36, 16, 4);
+  ctx.moveTo(px + 34, py);
+  ctx.lineTo(px + 48, py + 14);
+  ctx.lineTo(px + 34, py + 14);
+  ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = '#FDF2F0';
-  ctx.font = 'bold 10px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+  // Preview document lines
+  ctx.fillStyle = '#9CA3AF';
+  ctx.fillRect(px + 8, py + 18, 28, 3);
+  ctx.fillStyle = '#D1D5DB';
+  ctx.fillRect(px + 8, py + 25, 32, 2.5);
+  ctx.fillRect(px + 8, py + 31, 24, 2.5);
+  // Crisp red PDF badge
+  ctx.fillStyle = '#E53935';
+  ctx.beginPath();
+  ctx.roundRect(px + 6, py + 41, 36, 15, 3);
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 9.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('PDF', rx + 26, ry + 54);
-  ctx.font = '600 14px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-  ctx.fillText('Resume.pdf', rx + 26, ry + 86);
+  ctx.fillText('PDF', px + 24, py + 48.5);
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+  ctx.shadowBlur = 4;
+  ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif';
+  ctx.fillText('Resume.pdf', px + 24, py + 76);
+  ctx.restore();
   ctx.textAlign = 'left';
 
-  // "Click to open →" pill pointing to Portfolio folder
-  const pillX = folderX - 206;
-  ctx.fillStyle = 'rgba(35, 25, 52, 0.86)';
-  ctx.strokeStyle = 'rgba(215, 184, 236, 0.6)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.roundRect(pillX, 92, 178, 38, 19);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = '#FDF2F0';
-  ctx.font = '600 15px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('Click to open  →', pillX + 89, 117);
-  ctx.textAlign = 'left';
+  // 4. Crisp Authentic Light-Mode macOS Finder Window (Portfolio — Overview)
+  const winX = 216;
+  const winY = 64;
+  const winW = 1044;
+  const winH = 442;
+  const titleH = 40;
+  const sideW = 186;
 
-  // Subtle Finder Preview Card (wider on ultrawide, identical layout)
-  const cardW = width > 1200 ? 640 : 470;
-  const cardX = width > 1200 ? Math.round((width - 200 - cardW) / 2) : 108;
-  ctx.fillStyle = 'rgba(253, 242, 240, 0.14)';
-  ctx.strokeStyle = 'rgba(241, 219, 247, 0.28)';
-  ctx.lineWidth = 1.5;
+  // Window shadow
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.48)';
+  ctx.shadowBlur = 32;
+  ctx.shadowOffsetY = 14;
+  ctx.fillStyle = '#FFFFFF';
   ctx.beginPath();
-  ctx.roundRect(cardX, 172, cardW, 260, 18);
+  ctx.roundRect(winX, winY, winW, winH, 14);
   ctx.fill();
-  ctx.stroke();
+  ctx.restore();
 
-  ctx.fillStyle = '#FF5F57';
+  // Clip window contents
+  ctx.save();
   ctx.beginPath();
-  ctx.arc(cardX + 26, 198, 7, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#FEBC2E';
-  ctx.beginPath();
-  ctx.arc(cardX + 48, 198, 7, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#28C840';
-  ctx.beginPath();
-  ctx.arc(cardX + 70, 198, 7, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.roundRect(winX, winY, winW, winH, 14);
+  ctx.clip();
 
-  ctx.fillStyle = 'rgba(253, 242, 240, 0.92)';
-  ctx.font = 'bold 26px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-  ctx.fillText('Sanaulla S', cardX + 28, 266);
-  ctx.fillStyle = '#FBCEBE';
-  ctx.font = '600 16px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-  ctx.fillText('Front-End Developer · macOS Portfolio', cardX + 28, 296);
-  ctx.fillStyle = 'rgba(241, 219, 247, 0.85)';
-  ctx.font = '500 15px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-  ctx.fillText('Interactive Finder, About Me & Resume', cardX + 28, 336);
-  ctx.fillStyle = 'rgba(215, 184, 236, 0.9)';
-  ctx.font = '600 14px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-  ctx.fillText('Click this monitor to launch interactive view', cardX + 28, 392);
+  // Main white Finder canvas
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(winX, winY, winW, winH);
 
-  // Frosted Bottom macOS Dock
-  const dockW = 412;
-  const dockH = 60;
-  const dockX = (width - dockW) / 2;
-  const dockY = height - 78;
-  ctx.fillStyle = 'rgba(241, 219, 247, 0.24)';
-  ctx.strokeStyle = 'rgba(241, 219, 247, 0.42)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.roundRect(dockX, dockY, dockW, dockH, 20);
-  ctx.fill();
-  ctx.stroke();
+  // Left frosted sidebar
+  ctx.fillStyle = '#F3F4F6';
+  ctx.fillRect(winX, winY, sideW, winH);
+  ctx.fillStyle = '#E5E7EB';
+  ctx.fillRect(winX + sideW, winY, 1, winH);
 
-  const dockColors = ['#B490D2', '#F1DBF7', '#3A2B52', '#9A75BA', '#FBCEBE', '#FDF2F0'];
-  dockColors.forEach((col, i) => {
-    const ix = dockX + 22 + i * 62;
+  // Titlebar (right area)
+  ctx.fillStyle = '#F8F9FA';
+  ctx.fillRect(winX + sideW + 1, winY, winW - sideW - 1, titleH);
+  ctx.fillStyle = '#E5E7EB';
+  ctx.fillRect(winX + sideW + 1, winY + titleH, winW - sideW - 1, 1);
+
+  // Authentic macOS Traffic Lights
+  const lights = ['#FF5F57', '#FEBC2E', '#28C840'];
+  lights.forEach((col, i) => {
     ctx.fillStyle = col;
     ctx.beginPath();
-    ctx.roundRect(ix, dockY + 10, 40, 40, 10);
+    ctx.arc(winX + 22 + i * 20, winY + 20, 6, 0, Math.PI * 2);
     ctx.fill();
   });
 
-  // Subtle glass reflection sheen
-  const sheen = ctx.createLinearGradient(0, 0, width * 0.55, height * 0.65);
-  sheen.addColorStop(0, 'rgba(253, 242, 240, 0.14)');
-  sheen.addColorStop(0.5, 'rgba(241, 219, 247, 0.02)');
+  // Titlebar back/forward arrows & title
+  ctx.strokeStyle = '#9CA3AF';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(winX + sideW + 24, winY + 15);
+  ctx.lineTo(winX + sideW + 18, winY + 20);
+  ctx.lineTo(winX + sideW + 24, winY + 25);
+  ctx.stroke();
+
+  ctx.fillStyle = '#1D1D1F';
+  ctx.font = '600 14px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif';
+  ctx.fillText('Portfolio — Overview', winX + sideW + 42, winY + 20);
+
+  ctx.fillStyle = '#6E6E73';
+  ctx.font = '500 12px "SF Mono", ui-monospace, Menlo, monospace';
+  ctx.textAlign = 'right';
+  ctx.fillText('Finder  ·  Interactive', winX + winW - 22, winY + 20);
+  ctx.textAlign = 'left';
+
+  // Sidebar sections
+  ctx.fillStyle = '#8E8E93';
+  ctx.font = '600 10.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif';
+  ctx.fillText('PORTFOLIO', winX + 18, winY + 62);
+
+  // Active item: Overview
+  ctx.fillStyle = 'rgba(0, 122, 255, 0.14)';
+  ctx.beginPath();
+  ctx.roundRect(winX + 10, winY + 76, sideW - 20, 30, 7);
+  ctx.fill();
+  ctx.fillStyle = '#007AFF';
+  ctx.beginPath();
+  ctx.roundRect(winX + 20, winY + 84, 15, 13, 3);
+  ctx.fill();
+  ctx.fillStyle = '#0A5FD1';
+  ctx.font = '600 13px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif';
+  ctx.fillText('Overview', winX + 43, winY + 91);
+
+  // About Me item
+  ctx.fillStyle = '#6E6E73';
+  ctx.beginPath();
+  ctx.arc(winX + 27.5, winY + 123, 5.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#1D1D1F';
+  ctx.font = '500 13px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif';
+  ctx.fillText('About Me', winX + 43, winY + 124);
+
+  // Links section
+  ctx.fillStyle = '#E5E7EB';
+  ctx.fillRect(winX + 16, winY + 156, sideW - 32, 1);
+  ctx.fillStyle = '#8E8E93';
+  ctx.font = '600 10.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif';
+  ctx.fillText('LINKS', winX + 18, winY + 176);
+
+  const sideLinks = [
+    ['GitHub', '#24292F'],
+    ['LinkedIn', '#0A66C2'],
+    ['Email', '#007AFF'],
+    ['Resume.pdf', '#E53935']
+  ];
+  sideLinks.forEach(([name, col], idx) => {
+    const ly = winY + 202 + idx * 30;
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.roundRect(winX + 20, ly - 6, 12, 12, 3);
+    ctx.fill();
+    ctx.fillStyle = '#374151';
+    ctx.font = '500 12.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif';
+    ctx.fillText(name, winX + 41, ly);
+  });
+
+  // Main Content Area: Profile Hero Card
+  const cx = winX + sideW + 28;
+  const cw = winW - sideW - 56;
+  const heroY = winY + titleH + 22;
+
+  const heroGrad = ctx.createLinearGradient(cx, heroY, cx + cw, heroY + 126);
+  heroGrad.addColorStop(0, '#F5F7FA');
+  heroGrad.addColorStop(1, '#EEF2F7');
+  ctx.fillStyle = heroGrad;
+  ctx.strokeStyle = '#E5E7EB';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.roundRect(cx, heroY, cw, 128, 12);
+  ctx.fill();
+  ctx.stroke();
+
+  // Avatar badge
+  const avGrad = ctx.createLinearGradient(cx + 22, heroY + 22, cx + 98, heroY + 98);
+  avGrad.addColorStop(0, '#1D4ED8');
+  avGrad.addColorStop(1, '#0F172A');
+  ctx.fillStyle = avGrad;
+  ctx.beginPath();
+  ctx.roundRect(cx + 22, heroY + 24, 78, 78, 18);
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 28px -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('SS', cx + 61, heroY + 64);
+  ctx.textAlign = 'left';
+
+  // Text copy
+  ctx.fillStyle = '#007AFF';
+  ctx.font = '600 11.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif';
+  ctx.fillText('HELLO, I\'M', cx + 120, heroY + 30);
+
+  ctx.fillStyle = '#111827';
+  ctx.font = '700 26px -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, sans-serif';
+  ctx.fillText('Sanaulla S', cx + 120, heroY + 56);
+
+  ctx.fillStyle = '#0A66C2';
+  ctx.font = '600 14px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('Front-End Developer', cx + cw - 24, heroY + 56);
+  ctx.textAlign = 'left';
+
+  ctx.fillStyle = '#4B5563';
+  ctx.font = '400 13.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif';
+  ctx.fillText('Building fast, accessible and user-friendly web experiences with React.js, Next.js, and TypeScript.', cx + 120, heroY + 84);
+
+  // Action pill button
+  ctx.fillStyle = '#007AFF';
+  ctx.beginPath();
+  ctx.roundRect(cx + 120, heroY + 98, 146, 22, 6);
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '600 11.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Read About Me  →', cx + 193, heroY + 109.5);
+  ctx.textAlign = 'left';
+
+  // What I Do section
+  const widY = heroY + 150;
+  ctx.fillStyle = '#6E6E73';
+  ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif';
+  ctx.fillText('WHAT I DO', cx, widY);
+
+  const skills = [
+    'Responsive UI development',
+    'REST API and CMS integration',
+    'Performance optimization',
+    'State management and testing'
+  ];
+  const cardGap = 14;
+  const halfW = (cw - cardGap) / 2;
+  skills.forEach((txt, i) => {
+    const col = i % 2;
+    const row = Math.floor(i / 2);
+    const sxCard = cx + col * (halfW + cardGap);
+    const syCard = widY + 16 + row * 48;
+    ctx.fillStyle = '#F9FAFB';
+    ctx.strokeStyle = '#E5E7EB';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.roundRect(sxCard, syCard, halfW, 38, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#007AFF';
+    ctx.beginPath();
+    ctx.arc(sxCard + 18, syCard + 19, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(sxCard + 14.8, syCard + 19);
+    ctx.lineTo(sxCard + 17.2, syCard + 21.4);
+    ctx.lineTo(sxCard + 21.5, syCard + 16.6);
+    ctx.stroke();
+
+    ctx.fillStyle = '#1F2937';
+    ctx.font = '500 13px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif';
+    ctx.fillText(txt, sxCard + 33, syCard + 19);
+  });
+
+  // Key Highlights / Stats Row
+  const statsY = widY + 126;
+  const stats = [
+    ['1+', 'Year of experience'],
+    ['3', 'Company projects'],
+    ['95', 'Lighthouse score'],
+    ['100+', 'REST APIs integrated']
+  ];
+  const statW = (cw - 3 * 12) / 4;
+  stats.forEach(([val, lbl], i) => {
+    const bx = cx + i * (statW + 12);
+    ctx.fillStyle = '#F9FAFB';
+    ctx.strokeStyle = '#E5E7EB';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.roundRect(bx, statsY, statW, 74, 10);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#007AFF';
+    ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, sans-serif';
+    ctx.fillText(val, bx + 16, statsY + 28);
+    ctx.fillStyle = '#4B5563';
+    ctx.font = '500 12px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif';
+    ctx.fillText(lbl, bx + 16, statsY + 54);
+  });
+
+  ctx.restore(); // end window clip
+
+  // Subtle crisp border around window
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.roundRect(winX, winY, winW, winH, 14);
+  ctx.stroke();
+
+  // 5. Realistic Frosted Glass macOS Dock
+  const dockIcons = [
+    { bg: '#2C8DF4', label: 'F', text: '#FFFFFF', dot: true },
+    { bg: '#1E293B', label: '⌘', text: '#38BDF8', dot: false },
+    { bg: '#34C759', label: '●', text: '#FFFFFF', dot: false },
+    { bg: '#24292F', label: 'GH', text: '#FFFFFF', dot: false },
+    { bg: '#0A66C2', label: 'in', text: '#FFFFFF', dot: false },
+    { bg: '#007AFF', label: '✉', text: '#FFFFFF', dot: false },
+    { bg: '#F8FAFC', label: 'PDF', text: '#E53935', dot: false }
+  ];
+  const iconSz = 42;
+  const iconGap = 11;
+  const dockPadX = 14;
+  const dockW = dockIcons.length * iconSz + (dockIcons.length - 1) * iconGap + dockPadX * 2;
+  const dockH = 60;
+  const dockX = (logicalW - dockW) / 2;
+  const dockY = logicalH - 72;
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 8;
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.roundRect(dockX, dockY, dockW, dockH, 16);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  dockIcons.forEach((ic, idx) => {
+    const ix = dockX + dockPadX + idx * (iconSz + iconGap);
+    const iy = dockY + 8;
+    ctx.fillStyle = ic.bg;
+    ctx.beginPath();
+    ctx.roundRect(ix, iy, iconSz, iconSz, 10);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+    ctx.beginPath();
+    ctx.roundRect(ix + 1, iy + 1, iconSz - 2, iconSz * 0.42, 9);
+    ctx.fill();
+    ctx.fillStyle = ic.text;
+    ctx.font = ic.label.length > 2
+      ? '700 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif'
+      : '700 17px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(ic.label, ix + iconSz / 2, iy + iconSz / 2 + 1);
+    if (ic.dot) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.beginPath();
+      ctx.arc(ix + iconSz / 2, dockY + dockH - 4.5, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+  ctx.textAlign = 'left';
+
+  // Very subtle glass screen sheen (keeps text super crisp!)
+  const sheen = ctx.createLinearGradient(0, 0, logicalW * 0.45, logicalH * 0.55);
+  sheen.addColorStop(0, 'rgba(255, 255, 255, 0.06)');
+  sheen.addColorStop(0.5, 'rgba(255, 255, 255, 0.01)');
   sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
   ctx.fillStyle = sheen;
-  ctx.fillRect(0, 0, width, height);
+  ctx.fillRect(0, 0, logicalW, logicalH);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = true;
+  tex.needsUpdate = true;
   return tex;
 }

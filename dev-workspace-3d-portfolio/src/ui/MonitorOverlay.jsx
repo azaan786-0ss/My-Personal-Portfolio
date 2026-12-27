@@ -53,17 +53,17 @@ function MonitorOverlayApp({ isOpen, onClose, initialTabSignal }) {
     >
       {/* Top Floating Bar */}
       <div className="mb-3 flex w-full max-w-4xl items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-2 rounded-full border border-[#D7B8EC]/35 bg-[#231934]/85 px-3.5 py-1.5 text-xs font-medium text-[#FDF2F0] shadow-lg">
-          <span className="h-2 w-2 rounded-full bg-[#FBCEBE]" />
+        <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#141923]/88 px-3.5 py-1.5 text-xs font-medium text-white shadow-lg">
+          <span className="h-2 w-2 rounded-full bg-[#38BDF8]" />
           <span>macOS Portfolio Monitor</span>
-          <span className="hidden text-[#D7B8EC]/80 sm:inline">· Press Esc or click outside to return to studio</span>
+          <span className="hidden text-white/65 sm:inline">· Press Esc or click outside to return to studio</span>
         </div>
 
         <button
           type="button"
           onClick={onClose}
           aria-label="Close macOS Monitor"
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#D7B8EC]/40 bg-[#231934]/90 px-3 py-1.5 text-xs font-semibold text-[#FDF2F0] shadow-lg transition-colors hover:bg-[#3B2A54] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D7B8EC]"
+          className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#141923]/92 px-3 py-1.5 text-xs font-semibold text-white shadow-lg transition-colors hover:bg-[#1E293B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Close</span>

@@ -1,23 +1,23 @@
-/* Copied from sanaulla-portfolio-about/src/styles/index.css (monitor & macOS styles) */
+/* Realistic macOS Display & Finder Styles (scoped to #monitor-overlay-root) */
 
-:root {
-  --bg-primary: #FDF2F0;
-  --surface-muted: #D7B8EC;
-  --surface-soft: #F1DBF7;
-  --accent-primary: #9A75BA;
-  --accent-secondary: #FBCEBE;
-  --accent-gradient: #EBD0D8;
-  --accent-hover: #7D589D;
-  --text-primary: #231934;
-  --text-secondary: #AF95B5;
-  --screen-bg: #F1DBF7;
+#monitor-overlay-root {
+  --bg-primary: #FFFFFF;
+  --surface-muted: #F3F4F6;
+  --surface-soft: #F8F9FA;
+  --accent-primary: #007AFF;
+  --accent-secondary: #5AC8FA;
+  --accent-gradient: #E5E7EB;
+  --accent-hover: #0066D6;
+  --text-primary: #1D1D1F;
+  --text-secondary: #6E6E73;
+  --screen-bg: #07111E;
 }
 
 /* macOS Desktop & Finder Window Animations */
 @keyframes macosWindowOpen {
   from {
     opacity: 0;
-    transform: scale(0.92) translateY(8px);
+    transform: scale(0.94) translateY(8px);
   }
   to {
     opacity: 1;
@@ -46,7 +46,7 @@
 }
 
 .animate-macosWindowOpen {
-  animation: macosWindowOpen 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: macosWindowOpen 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-macosFolderPulse {
@@ -65,15 +65,15 @@
   }
 }
 
-/* Warm Pastel macOS Finder overlay scrollbar */
+/* Authentic macOS Finder overlay scrollbar */
 .macos-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(154, 117, 186, 0.42) transparent;
+  scrollbar-color: rgba(0, 0, 0, 0.22) transparent;
 }
 
 .macos-scrollbar::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 
 .macos-scrollbar::-webkit-scrollbar-track {
@@ -81,10 +81,10 @@
 }
 
 .macos-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(154, 117, 186, 0.42);
+  background: rgba(0, 0, 0, 0.22);
   border-radius: 9999px;
 }
 
 .macos-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(35, 25, 52, 0.6);
+  background: rgba(0, 0, 0, 0.38);
 }

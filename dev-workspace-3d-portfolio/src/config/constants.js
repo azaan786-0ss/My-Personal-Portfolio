@@ -32,15 +32,15 @@ export const CAMERA_PRESETS = {
     position: [1.15, 1.32, 0.92],
     target: [0.55, 1.02, -0.55]
   },
+  companion: {
+    label: '3D Character',
+    position: [-0.28, 1.34, 1.48],
+    target: [-1.38, 1.02, -0.58]
+  },
   desktop: {
     label: 'Desktop Setup',
     position: [0.0, 1.32, -0.45],
     target: [0.0, 1.08, -2.02]
-  },
-  imac: {
-    label: 'macOS Monitor',
-    position: [0.46, 1.18, -0.92],
-    target: [0.86, 1.05, -1.98]
   },
   chair: {
     label: 'Office Chair',

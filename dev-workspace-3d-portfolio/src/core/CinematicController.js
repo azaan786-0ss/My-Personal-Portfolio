@@ -258,7 +258,7 @@ export class CinematicController {
     this.sceneManager.setDepthOfField(2.2, 0.0);
     this.hardware.setPortalOpacity(0);
     this.skillWall.setRevealProgress(1);
-    this.character.releaseFromCinematic();
+    if (this.character) this.character.releaseFromCinematic();
 
     this.overlays.setCinematicMode(false);
     this.overlays.updateHeroReveal(0);
@@ -290,21 +290,21 @@ export class CinematicController {
       const act1Blend = smoothstep(0.0, TIMELINE.ACT1_END, p);
       fov = THREE.MathUtils.lerp(46, 37.5, act1Blend);
 
-      // Subtle Bokeh DOF builds during Act 1 over-shoulder and fades cleanly before entering monitor
-      const dofIn = smoothstep(0.12, 0.42, p);
-      const dofOut = 1 - smoothstep(0.5, 0.6, p);
+      // Disable Bokeh DOF when approaching/zooming into the monitor so screen text stays razor sharp
+      const dofIn = smoothstep(0.08, 0.22, p);
+      const dofOut = 1 - smoothstep(0.24, 0.34, p);
       dofFocus = THREE.MathUtils.lerp(2.6, 1.35, act1Blend);
-      dofAperture = 0.00028 * dofIn * dofOut;
+      dofAperture = 0.00018 * dofIn * dofOut;
     } else {
       const t3 = THREE.MathUtils.clamp((p - TIMELINE.HERO_HOLD_END) / (TIMELINE.END - TIMELINE.HERO_HOLD_END), 0, 1);
       this.act3PosCurve.getPoint(t3, pos);
       this.act3LookCurve.getPoint(t3, look);
 
-      // Gradually widen to 50° for the 3/4 wide finale while keeping crisp focus on the Skill Wall
+      // Gradually widen to 50° for the 3/4 wide finale while keeping monitor & Skill Wall razor sharp
       const widen = smoothstep(0.86, 1.0, p);
       fov = THREE.MathUtils.lerp(39.5, 49.5, widen);
       dofFocus = pos.distanceTo(look);
-      dofAperture = 0.00012 * (1 - smoothstep(0.82, 0.87, p));
+      dofAperture = 0.0;
     }
 
     this.camera.position.copy(pos);
@@ -329,7 +329,7 @@ export class CinematicController {
     const typingWeight = 1 - smoothstep(0.3, 0.44, p);
     const headTurnWeight = smoothstep(0.74, 0.86, p);
     const headTurnRad = -0.46 * headTurnWeight; // Subtle ~26° rightward glance toward right wall
-    this.character.snapSeatedForCinematic(typingWeight, headTurnRad);
+    if (this.character) this.character.snapSeatedForCinematic(typingWeight, headTurnRad);
 
     // 4. Progressive Skill Wall Architectural Reveal
     const skillReveal = smoothstep(0.73, 0.85, p);

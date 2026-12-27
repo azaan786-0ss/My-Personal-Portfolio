@@ -1,4 +1,5 @@
 import { CAMERA_PRESETS, LIGHTING_MOODS } from '../config/constants.js';
+import { COMPANION_POSES, COMPANION_EXPRESSION_NAMES } from '../components/StylizedCharacter.js';
 
 export function mountControlsPanel(root, callbacks) {
   const toggleBtn = document.createElement('button');
@@ -130,10 +131,10 @@ export function mountControlsPanel(root, callbacks) {
     { id: 'idle', label: 'Idle' }
   ];
   const walkButtons = [];
-  walkModes.forEach((m, idx) => {
+  walkModes.forEach((m) => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `hud-btn${idx === 0 ? ' active' : ''}`;
+    btn.className = `hud-btn${m.id === 'idle' ? ' active' : ''}`;
     btn.textContent = m.label;
     btn.addEventListener('click', () => {
       walkButtons.forEach((b) => b.classList.remove('active'));
@@ -152,7 +153,53 @@ export function mountControlsPanel(root, callbacks) {
 
   charSection.append(walkGrid, sitBtn);
 
-  // 5. Device & Wall Toggles
+  // 5. Stylized 3D Character (GLB) Poses & Expressions
+  const companionSection = document.createElement('div');
+  companionSection.className = 'hud-section';
+  companionSection.innerHTML = `<div class="hud-section-title">3D Character Pose</div>`;
+
+  const poseGrid = document.createElement('div');
+  poseGrid.className = 'btn-grid three-col';
+  const poseButtons = [];
+  COMPANION_POSES.forEach((pose) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `hud-btn${pose === 'Wave' ? ' active' : ''}`;
+    btn.textContent = pose;
+    btn.addEventListener('click', () => {
+      poseButtons.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (callbacks.onCompanionPose) callbacks.onCompanionPose(pose);
+    });
+    poseButtons.push(btn);
+    poseGrid.appendChild(btn);
+  });
+
+  const exprTitle = document.createElement('div');
+  exprTitle.className = 'hud-section-title';
+  exprTitle.style.marginTop = '4px';
+  exprTitle.textContent = '3D Character Expression';
+
+  const exprGrid = document.createElement('div');
+  exprGrid.className = 'btn-grid';
+  const exprButtons = [];
+  COMPANION_EXPRESSION_NAMES.forEach((expr) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `hud-btn${expr === 'smile' ? ' active' : ''}`;
+    btn.textContent = expr.charAt(0).toUpperCase() + expr.slice(1);
+    btn.addEventListener('click', () => {
+      exprButtons.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (callbacks.onCompanionExpression) callbacks.onCompanionExpression(expr);
+    });
+    exprButtons.push(btn);
+    exprGrid.appendChild(btn);
+  });
+
+  companionSection.append(poseGrid, exprTitle, exprGrid);
+
+  // 6. Device & Wall Toggles
   const toggleSection = document.createElement('div');
   toggleSection.className = 'hud-section';
   toggleSection.innerHTML = `<div class="hud-section-title">Devices & Accents</div>`;
@@ -173,13 +220,15 @@ export function mountControlsPanel(root, callbacks) {
 
   toggleSection.append(
     createToggle('Show Character', true, callbacks.onShowCharacter),
+    createToggle('Show 3D Character', true, (v) => {
+      if (callbacks.onShowCompanion) callbacks.onShowCompanion(v);
+    }),
     createToggle('PC Tower & Ultrawide', true, callbacks.onPCPower),
     createToggle('Architect Desk Lamp', true, callbacks.onDeskLamp),
-    createToggle('Neon </> Wall Sign', true, callbacks.onNeonSign),
     createToggle('Skill Display Wall', true, callbacks.onSkillWallPower)
   );
 
-  panel.append(modeSection, camSection, moodSection, sliderSection, charSection, toggleSection);
+  panel.append(modeSection, camSection, moodSection, sliderSection, charSection, companionSection, toggleSection);
 
   const orbitHint = document.createElement('div');
   orbitHint.className = 'hud-hint is-hidden';

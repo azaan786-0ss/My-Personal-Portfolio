@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { ROOM } from '../config/constants.js';
-import { createCodeSymbolTexture, createPolaroidTexture } from '../textures/ProceduralTextures.js';
+import { createPolaroidTexture } from '../textures/ProceduralTextures.js';
 
 export function createWallFeatures() {
   const group = new THREE.Group();
@@ -136,38 +136,8 @@ export function createWallFeatures() {
   });
   group.add(pegGroup);
 
-  // 3. Framed </> Neon Wall Sign
-  const neonGroup = new THREE.Group();
-  neonGroup.position.set(1.52, 1.66, wallZ + 0.025);
-
-  const frameMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.3, metalness: 0.85 });
-  const frameOuter = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.54, 0.035), frameMat);
-  frameOuter.castShadow = true;
-  neonGroup.add(frameOuter);
-
-  const neonTex = createCodeSymbolTexture('#0b0c10', '#ffffff', true);
-  const neonMat = new THREE.MeshStandardMaterial({
-    map: neonTex,
-    emissiveMap: neonTex,
-    emissive: new THREE.Color(0xeef6ff),
-    emissiveIntensity: 1.5,
-    roughness: 0.3
-  });
-  const neonFace = new THREE.Mesh(new THREE.PlaneGeometry(0.49, 0.49), neonMat);
-  neonFace.position.z = 0.019;
-  neonGroup.add(neonFace);
-
-  const neonGlowLight = new THREE.PointLight(0xdcebff, 0.7, 1.6, 2);
-  neonGlowLight.position.set(0, 0, 0.18);
-  neonGroup.add(neonGlowLight);
-  group.add(neonGroup);
-
   return {
     group,
-    ledMaterials,
-    setNeonSign(isOn) {
-      neonMat.emissiveIntensity = isOn ? 1.5 : 0.0;
-      neonGlowLight.intensity = isOn ? 0.7 : 0.0;
-    }
+    ledMaterials
   };
 }

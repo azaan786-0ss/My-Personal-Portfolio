@@ -18,7 +18,7 @@ function createCurvedPlane(width, height, depth, segsX = 32) {
   return geo;
 }
 
-export function createDesktopHardware() {
+export function createDesktopHardware(maxAnisotropy = 8) {
   const group = new THREE.Group();
   group.name = 'DesktopHardware';
 
@@ -43,10 +43,10 @@ export function createDesktopHardware() {
 
   const backShellMat = new THREE.MeshStandardMaterial({
     color: 0x14161a,
-    emissive: 0xd7b8ec,
+    emissive: 0x3b82f6,
     emissiveIntensity: 0.0,
-    roughness: 0.5,
-    metalness: 0.35,
+    roughness: 0.45,
+    metalness: 0.4,
     side: THREE.DoubleSide
   });
   const backShell = new THREE.Mesh(
@@ -57,14 +57,17 @@ export function createDesktopHardware() {
   backShell.castShadow = true;
   monitorGroup.add(backShell);
 
-  const screenTex = createMacOSMonitorTexture(1632, 640);
+  const screenTex = createMacOSMonitorTexture(3072, 1200);
+  screenTex.anisotropy = Math.min(16, maxAnisotropy);
   const screenMat = new THREE.MeshStandardMaterial({
     map: screenTex,
     emissiveMap: screenTex,
+    // Keep diffuse low so room sunlight does not wash out display blacks or text
+    color: new THREE.Color(0x10141a),
     emissive: new THREE.Color(0xffffff),
-    emissiveIntensity: 0.92,
-    roughness: 0.16,
-    metalness: 0.04
+    emissiveIntensity: 0.96,
+    roughness: 0.28,
+    metalness: 0.06
   });
   const screenMesh = new THREE.Mesh(createCurvedPlane(monWidth, monHeight, curveDepth), screenMat);
   screenMesh.position.set(0, monY, monZ);
@@ -82,7 +85,7 @@ export function createDesktopHardware() {
   portalMesh.position.set(0, monY, monZ + 0.003);
   monitorGroup.add(portalMesh);
 
-  const screenLight = new THREE.PointLight(0xd7b8ec, 0.55, 1.8, 2);
+  const screenLight = new THREE.PointLight(0xcfe3ff, 0.46, 1.8, 2);
   screenLight.position.set(0, monY, monZ + 0.25);
   monitorGroup.add(screenLight);
 
@@ -193,12 +196,12 @@ export function createDesktopHardware() {
   group.add(mug, mugHandle);
 
   const speaker = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.058, 0.042, 24), matteBlack);
-  speaker.position.set(0.58, deskY + 0.021, DESK.z + 0.22);
+  speaker.position.set(0.56, deskY + 0.021, DESK.z + 0.14);
   speaker.castShadow = true;
   group.add(speaker);
 
   const hpStand = new THREE.Group();
-  hpStand.position.set(1.22, deskY, DESK.z - 0.16);
+  hpStand.position.set(0.78, deskY, DESK.z + 0.08);
   const hpBase = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.07, 0.012, 20), darkMetal);
   hpBase.position.y = 0.006;
   const hpStem = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.25, 12), darkMetal);
@@ -213,115 +216,21 @@ export function createDesktopHardware() {
   hpStand.add(hpBase, hpStem, headband, cupL, cupR);
   group.add(hpStand);
 
-  // 5. Secondary iMac-Style macOS Portfolio Monitor (right of ultrawide, angled toward chair)
-  const imacGroup = new THREE.Group();
-  imacGroup.name = 'MacOSPortfolioMonitor';
-  imacGroup.position.set(0.86, deskY, DESK.z - 0.02);
-  imacGroup.rotation.y = -0.34;
-
-  const plumBodyMat = new THREE.MeshStandardMaterial({
-    color: 0x231934,
-    roughness: 0.36,
-    metalness: 0.42
-  });
-  const plumTrimMat = new THREE.MeshStandardMaterial({
-    color: 0x3b2a54,
-    emissive: 0xd7b8ec,
-    emissiveIntensity: 0.06,
-    roughness: 0.28,
-    metalness: 0.52
-  });
-
-  // Flat foot resting flush on desk surface
-  const imacFoot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.008, 0.13), plumBodyMat);
-  imacFoot.position.set(0, 0.004, -0.02);
-  imacFoot.castShadow = true;
-  imacFoot.receiveShadow = true;
-
-  // Tapered stand neck angled gently back behind frame
-  const imacNeck = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.19, 0.016), plumTrimMat);
-  imacNeck.position.set(0, 0.1, -0.048);
-  imacNeck.rotation.x = 0.12;
-  imacNeck.castShadow = true;
-
-  // Unibody display panel + lower chin
-  const imacFrameW = 0.51;
-  const imacFrameH = 0.352;
-  const imacPanelY = 0.282;
-  const imacBack = new THREE.Mesh(new THREE.BoxGeometry(imacFrameW, imacFrameH, 0.02), plumBodyMat);
-  imacBack.position.set(0, imacPanelY, 0);
-  imacBack.castShadow = true;
-
-  // Subtle pastel lavender hover rim around the panel
-  const imacRim = new THREE.Mesh(
-    new THREE.BoxGeometry(imacFrameW + 0.008, imacFrameH + 0.008, 0.014),
-    plumTrimMat
-  );
-  imacRim.position.set(0, imacPanelY, -0.001);
-
-  // Subtle top bezel webcam dot & chin indicator LED
-  const imacCamDot = new THREE.Mesh(
-    new THREE.SphereGeometry(0.0032, 10, 10),
-    new THREE.MeshStandardMaterial({ color: 0xd7b8ec, emissive: 0xd7b8ec, emissiveIntensity: 0.7 })
-  );
-  imacCamDot.position.set(0, imacPanelY + imacFrameH / 2 - 0.008, 0.011);
-
-  const imacChinLed = new THREE.Mesh(
-    new THREE.SphereGeometry(0.003, 10, 10),
-    new THREE.MeshStandardMaterial({ color: 0xfbcebe, emissive: 0xfbcebe, emissiveIntensity: 0.85 })
-  );
-  imacChinLed.position.set(imacFrameW / 2 - 0.026, imacPanelY - imacFrameH / 2 + 0.018, 0.011);
-
-  // Pastel macOS desktop screen surface
-  const imacScreenTex = createMacOSMonitorTexture();
-  const imacScreenMat = new THREE.MeshStandardMaterial({
-    map: imacScreenTex,
-    emissiveMap: imacScreenTex,
-    emissive: new THREE.Color(0xffffff),
-    emissiveIntensity: 0.88,
-    roughness: 0.16,
-    metalness: 0.04
-  });
-  const imacScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.478, 0.296), imacScreenMat);
-  imacScreen.name = 'MacOSMonitorScreen';
-  imacScreen.position.set(0, imacPanelY + 0.016, 0.0115);
-
-  const imacLight = new THREE.PointLight(0xd7b8ec, 0.28, 1.1, 2);
-  imacLight.position.set(0, imacPanelY + 0.02, 0.18);
-
-  imacGroup.add(imacFoot, imacNeck, imacRim, imacBack, imacCamDot, imacChinLed, imacScreen, imacLight);
-  group.add(imacGroup);
-
-  const imacHitMeshes = [imacScreen, imacBack];
   const ultrawideHitMeshes = [screenMesh, backShell];
-  let isImacPoweredOn = true;
-  let isImacHovered = false;
+  let isDisplayPoweredOn = true;
   let isUltrawideHovered = false;
 
   function syncUltrawideVisuals() {
-    screenMat.emissiveIntensity = isImacPoweredOn ? (isUltrawideHovered ? 1.15 : 0.92) : 0.0;
-    screenMat.color.setHex(isImacPoweredOn ? 0xffffff : 0x16111e);
-    screenLight.intensity = isImacPoweredOn ? (isUltrawideHovered ? 0.78 : 0.55) : 0.0;
-    backShellMat.emissiveIntensity = isImacPoweredOn && isUltrawideHovered ? 0.16 : 0.0;
-  }
-
-  function syncImacVisuals() {
-    imacScreenMat.emissiveIntensity = isImacPoweredOn ? (isImacHovered ? 1.12 : 0.88) : 0.0;
-    imacScreenMat.color.setHex(isImacPoweredOn ? 0xffffff : 0x16111e);
-    imacLight.intensity = isImacPoweredOn ? (isImacHovered ? 0.48 : 0.28) : 0.0;
-    plumTrimMat.emissiveIntensity = isImacHovered ? 0.65 : 0.06;
+    screenMat.emissiveIntensity = isDisplayPoweredOn ? (isUltrawideHovered ? 1.1 : 0.96) : 0.0;
+    screenMat.color.setHex(isDisplayPoweredOn ? 0x10141a : 0x0b0e13);
+    screenLight.intensity = isDisplayPoweredOn ? (isUltrawideHovered ? 0.65 : 0.46) : 0.0;
+    backShellMat.emissiveIntensity = isDisplayPoweredOn && isUltrawideHovered ? 0.18 : 0.0;
   }
 
   return {
     group,
     monitorCenter: new THREE.Vector3(0, monY, monZ),
-    imacHitMeshes,
     ultrawideHitMeshes,
-    setImacHovered(hovered) {
-      if (isImacHovered === hovered) return;
-      isImacHovered = hovered;
-      syncImacVisuals();
-    },
     setUltrawideHovered(hovered) {
       if (isUltrawideHovered === hovered) return;
       isUltrawideHovered = hovered;
@@ -332,9 +241,8 @@ export function createDesktopHardware() {
     },
     setDisplayPower(isOn) {
       webcamLedMat.emissiveIntensity = isOn ? 2.0 : 0.0;
-      isImacPoweredOn = isOn;
+      isDisplayPoweredOn = isOn;
       syncUltrawideVisuals();
-      syncImacVisuals();
     },
     setDeskLamp(isOn) {
       bulbMat.emissiveIntensity = isOn ? 3.0 : 0.0;

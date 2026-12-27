@@ -13,7 +13,8 @@ function clampToWalkableArea(pos, ignoreChair = false) {
 
   const obstacles = [
     { x: -2.08, z: -1.78, r: 0.56 },
-    { x: 1.92, z: -1.78, r: 0.54 }
+    { x: 1.92, z: -1.78, r: 0.54 },
+    { x: -1.38, z: -0.58, r: 0.56 }
   ];
   if (!ignoreChair) {
     obstacles.push({ x: CHAIR_POS.x, z: CHAIR_POS.z, r: 0.62 });

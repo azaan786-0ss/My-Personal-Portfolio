@@ -89,12 +89,12 @@ export default function TypewriterParagraphs({
   const isMacos = variant === "macos";
 
   return (
-    <div className="relative rounded-xl border border-[#EBD0D8] bg-[#F1DBF7]/45 p-3.5 sm:p-4">
+    <div className="relative rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5 sm:p-4">
       {/* Stream header with Skip / Replay */}
-      <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-[#EBD0D8] pb-2 text-[11px] font-mono text-[#AF95B5]">
+      <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-[#E5E7EB] pb-2 text-[11px] font-mono text-[#6E6E73]">
         <div className="flex min-w-0 items-center gap-2">
           <span
-            className={`h-2 w-2 shrink-0 rounded-full bg-[#9A75BA] ${isFinished ? "" : "animate-ping"}`}
+            className={`h-2 w-2 shrink-0 rounded-full bg-[#007AFF] ${isFinished ? "" : "animate-ping"}`}
           />
           <span className="truncate">
             {isFinished ? "STREAM COMPLETED" : "TYPING STREAM..."}
@@ -106,20 +106,20 @@ export default function TypewriterParagraphs({
             <button
               type="button"
               onClick={skipAnimation}
-              className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-xs font-medium text-[#231934] transition-colors hover:bg-[#D7B8EC]/55 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9A75BA]"
+              className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-xs font-medium text-[#1D1D1F] transition-colors hover:bg-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]"
               title="Skip typing animation"
             >
-              <Zap className="h-3 w-3 text-[#9A75BA]" />
+              <Zap className="h-3 w-3 text-[#007AFF]" />
               <span>Skip</span>
             </button>
           ) : (
             <button
               type="button"
               onClick={replayAnimation}
-              className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-xs font-medium text-[#231934] transition-colors hover:bg-[#D7B8EC]/55 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9A75BA]"
+              className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-xs font-medium text-[#1D1D1F] transition-colors hover:bg-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]"
               title="Replay typing"
             >
-              <RotateCcw className="h-3 w-3 text-[#9A75BA]" />
+              <RotateCcw className="h-3 w-3 text-[#007AFF]" />
               <span>Replay</span>
             </button>
           )}
@@ -130,8 +130,8 @@ export default function TypewriterParagraphs({
       <div
         className={
           isMacos
-            ? "space-y-2.5 font-sans text-xs leading-relaxed text-[#231934] sm:text-[13px]"
-            : "space-y-3 font-sans text-xs leading-relaxed text-[#231934] sm:text-sm"
+            ? "space-y-2.5 font-sans text-xs leading-relaxed text-[#1F2937] sm:text-[13px]"
+            : "space-y-3 font-sans text-xs leading-relaxed text-[#1F2937] sm:text-sm"
         }
       >
         {rendered.map((item, idx) => (
@@ -140,7 +140,7 @@ export default function TypewriterParagraphs({
             {item.showCursor && (
               <span
                 aria-hidden="true"
-                className="ml-1 inline-block h-3.5 w-1.5 align-middle bg-[#9A75BA] animate-pulse sm:h-4"
+                className="ml-1 inline-block h-3.5 w-1.5 align-middle bg-[#007AFF] animate-pulse sm:h-4"
               />
             )}
           </p>

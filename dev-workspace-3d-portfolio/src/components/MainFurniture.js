@@ -210,6 +210,9 @@ export function createMainFurniture() {
     setChairSwivel(degrees) {
       chairSwivel.rotation.y = THREE.MathUtils.degToRad(degrees);
     },
+    setChairZ(z) {
+      chairRoot.position.z = z;
+    },
     setPCPower(isOn) {
       pcRingMat.emissiveIntensity = isOn ? 2.2 : 0.0;
       pcInternalLight.intensity = isOn ? 0.9 : 0.0;

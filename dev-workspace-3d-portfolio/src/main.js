@@ -10,7 +10,9 @@ import { createDesktopHardware } from './components/DesktopHardware.js';
 import { createWallFeatures } from './components/WallFeatures.js';
 import { createSkillDisplayWall } from './components/SkillDisplayWall.js';
 import { createPlantsAndAccents } from './components/PlantsAndAccents.js';
-import { createDeveloperCharacter } from './components/DeveloperCharacter.js';
+// Old procedural developer character commented out:
+// import { createDeveloperCharacter } from './components/DeveloperCharacter.js';
+import { createStylizedCharacter } from './components/StylizedCharacter.js';
 import { mountControlsPanel } from './ui/ControlsPanel.js';
 import { mountCinematicOverlays } from './ui/CinematicOverlays.js';
 import { mountMonitorOverlay } from './ui/MonitorOverlay.jsx';
@@ -25,11 +27,23 @@ function bootstrap() {
   // Assemble All Environment Stages, Right-Wall Skill Exhibition & Developer Avatar
   const roomBox = createRoomBox();
   const furniture = createMainFurniture();
-  const hardware = createDesktopHardware();
+  const hardware = createDesktopHardware(sceneManager.renderer.capabilities.getMaxAnisotropy());
   const wallFeatures = createWallFeatures();
   const skillWall = createSkillDisplayWall();
   const plants = createPlantsAndAccents();
-  const character = createDeveloperCharacter(sceneManager.scene, () => furniture.getChairYaw());
+  // Old procedural developer character commented out:
+  // const character = createDeveloperCharacter(sceneManager.scene, () => furniture.getChairYaw());
+  const character = null;
+  const companion = createStylizedCharacter({
+    scene: sceneManager.scene,
+    getChairYaw: () => furniture.getChairYaw(),
+    onChairZChange: (z) => furniture.setChairZ(z),
+    url: './character.glb',
+    position: [-1.38, 0.018, -0.58],
+    rotationY: 0.52,
+    initialPose: 'Wave',
+    initialExpression: 'smile'
+  });
 
   sceneManager.scene.add(
     roomBox.group,
@@ -38,7 +52,8 @@ function bootstrap() {
     wallFeatures.group,
     skillWall.group,
     plants.group,
-    character.root
+    // character.root, // Old procedural developer character commented out
+    companion.root
   );
 
   const allLedMaterials = [
@@ -91,7 +106,6 @@ function bootstrap() {
       if (isOpen) {
         prevControlsEnabled = sceneManager.controls.enabled;
         sceneManager.controls.enabled = false;
-        hardware.setImacHovered(false);
         hardware.setUltrawideHovered(false);
         hoverPill.classList.add('is-hidden');
         domEl.style.cursor = 'default';
@@ -119,7 +133,11 @@ function bootstrap() {
         cinematic.exitToFreeOrbit();
         controlsUI.setCinematicActive(false);
       }
-      cameraController.goTo(key, false, key === 'avatar' ? character.root.position : null);
+      cameraController.goTo(
+        key,
+        false,
+        key === 'avatar' ? (character ? character.root.position : companion.root.position) : null
+      );
     },
     onMoodSelect: (mood) => lighting.setMood(mood),
     onBlindsTilt: (deg) => {
@@ -128,30 +146,32 @@ function bootstrap() {
     },
     onLedStrength: (val) => lighting.setLedIntensity(val),
     onChairSwivel: (deg) => furniture.setChairSwivel(deg),
-    onCharacterTurn: (deg) => character.setTurnDegrees(deg),
-    onWalkPace: (pace) => character.setWalkPace(pace),
+    onCharacterTurn: (deg) => companion.setTurnDegrees(deg),
+    onWalkPace: (pace) => companion.setWalkPace(pace),
     onWalkMode: (mode) => {
       if (cinematic.active) {
         cinematic.exitToFreeOrbit();
         controlsUI.setCinematicActive(false);
       }
-      character.setMode(mode);
+      companion.setMode(mode);
     },
     onToggleSit: () => {
       if (cinematic.active) {
         cinematic.exitToFreeOrbit();
         controlsUI.setCinematicActive(false);
       }
-      character.toggleSit();
+      companion.toggleSit();
     },
-    onShowCharacter: (v) => character.setVisible(v),
+    onShowCharacter: (v) => character?.setVisible(v),
+    onShowCompanion: (v) => companion.setVisible(v),
+    onCompanionPose: (pose) => companion.setPose(pose),
+    onCompanionExpression: (expr) => companion.setExpression(expr),
     onPCPower: (isOn) => {
       pcPowerOn = isOn;
       furniture.setPCPower(isOn);
       hardware.setDisplayPower(isOn);
     },
     onDeskLamp: (isOn) => hardware.setDeskLamp(isOn),
-    onNeonSign: (isOn) => wallFeatures.setNeonSign(isOn),
     onSkillWallPower: (isOn) => skillWall.setPower(isOn)
   });
 
@@ -178,7 +198,6 @@ function bootstrap() {
 
   domEl.addEventListener('pointermove', (e) => {
     if (monitorOverlay.isOpen()) {
-      hardware.setImacHovered(false);
       hardware.setUltrawideHovered(false);
       hoverPill.classList.add('is-hidden');
       domEl.style.cursor = 'default';
@@ -186,18 +205,15 @@ function bootstrap() {
     }
 
     updatePointerNDC(e);
+    companion.setPointerNDC(pointer.x, pointer.y);
     raycaster.setFromCamera(pointer, sceneManager.camera);
 
-    // 1. Ultrawide & secondary iMac macOS Monitor hover cue
+    // 1. Ultrawide macOS Monitor hover cue
     if (canInteractWithMonitors()) {
-      const imacHits = raycaster.intersectObjects(hardware.imacHitMeshes, false);
-      const ultrawideHits = imacHits.length === 0
-        ? raycaster.intersectObjects(hardware.ultrawideHitMeshes, false)
-        : [];
+      const ultrawideHits = raycaster.intersectObjects(hardware.ultrawideHitMeshes, false);
 
-      if (imacHits.length > 0 || ultrawideHits.length > 0) {
-        hardware.setImacHovered(imacHits.length > 0);
-        hardware.setUltrawideHovered(ultrawideHits.length > 0);
+      if (ultrawideHits.length > 0) {
+        hardware.setUltrawideHovered(true);
         skillWall.clearHover();
         hoverPill.style.left = `${e.clientX}px`;
         hoverPill.style.top = `${e.clientY}px`;
@@ -206,7 +222,6 @@ function bootstrap() {
         return;
       }
     }
-    hardware.setImacHovered(false);
     hardware.setUltrawideHovered(false);
     hoverPill.classList.add('is-hidden');
 
@@ -239,14 +254,12 @@ function bootstrap() {
     if (moved > 6) return;
 
     updatePointerNDC(e);
+    companion.setPointerNDC(pointer.x, pointer.y);
     raycaster.setFromCamera(pointer, sceneManager.camera);
 
-    // 0. Click on the ultrawide or secondary iMac monitor -> open interactive React macOS Portfolio overlay
+    // 0. Click on the ultrawide monitor -> open interactive React macOS Portfolio overlay
     if (canInteractWithMonitors()) {
-      const monitorHits = raycaster.intersectObjects(
-        [...hardware.imacHitMeshes, ...hardware.ultrawideHitMeshes],
-        false
-      );
+      const monitorHits = raycaster.intersectObjects(hardware.ultrawideHitMeshes, false);
       if (monitorHits.length > 0) {
         monitorOverlay.open();
         return;
@@ -270,14 +283,14 @@ function bootstrap() {
     // 2. Direct 3D Click on Ergonomic Chair -> Sit / Stand
     const chairHits = raycaster.intersectObject(furniture.chairRoot, true);
     if (chairHits.length > 0) {
-      character.toggleSit();
+      companion.toggleSit();
       return;
     }
 
     // 3. Click-to-Walk on Studio Floor / Rug
     const floorHits = raycaster.intersectObjects(roomBox.walkableMeshes, false);
     if (floorHits.length > 0) {
-      character.setManualDestination(floorHits[0].point);
+      companion.setManualDestination(floorHits[0].point);
     }
   });
 
@@ -296,13 +309,13 @@ function bootstrap() {
   window.addEventListener('keydown', (e) => {
     if (cinematic.active || monitorOverlay.isOpen()) return;
     if (e.code in keyMap) {
-      character.setKey(keyMap[e.code], true);
+      companion.setKey(keyMap[e.code], true);
     }
   });
 
   window.addEventListener('keyup', (e) => {
     if (e.code in keyMap) {
-      character.setKey(keyMap[e.code], false);
+      companion.setKey(keyMap[e.code], false);
     }
   });
 
@@ -314,7 +327,11 @@ function bootstrap() {
     cameraController.update(delta);
     furniture.update(delta, pcPowerOn);
     lighting.update(elapsed);
-    character.update(delta, elapsed, (isSeated) => {
+    // Old procedural developer character commented out:
+    // character.update(delta, elapsed, (isSeated) => {
+    //   controlsUI.setSitButtonState(isSeated);
+    // });
+    companion.update(delta, elapsed, (isSeated) => {
       controlsUI.setSitButtonState(isSeated);
     });
   });

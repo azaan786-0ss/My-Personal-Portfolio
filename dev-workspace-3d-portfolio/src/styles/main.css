@@ -48,13 +48,13 @@
   pointer-events: none;
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(215, 184, 236, 0.45);
-  background: rgba(35, 25, 52, 0.9);
-  color: #fdf2f0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(17, 24, 39, 0.9);
+  color: #f8fafc;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
   backdrop-filter: blur(8px);
   transform: translate(-50%, -140%);
   transition: opacity 0.16s ease;

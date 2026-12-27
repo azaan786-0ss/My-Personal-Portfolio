@@ -13,15 +13,15 @@ import {
 const DOCK_SOCIAL_STYLES = {
   github: {
     Icon: Github,
-    bg: "bg-gradient-to-b from-[#3A2B52] to-[#231934] text-[#FDF2F0] border-[#D7B8EC]/30",
+    bg: "bg-gradient-to-b from-[#30363D] to-[#161B22] text-white border-white/25",
   },
   linkedin: {
     Icon: Linkedin,
-    bg: "bg-gradient-to-b from-[#B490D2] to-[#9A75BA] text-[#FDF2F0] border-[#FDF2F0]/35",
+    bg: "bg-gradient-to-b from-[#0A84FF] to-[#0A66C2] text-white border-white/30",
   },
   email: {
     Icon: Mail,
-    bg: "bg-gradient-to-b from-[#FBCEBE] to-[#EBD0D8] text-[#231934] border-[#FDF2F0]/45",
+    bg: "bg-gradient-to-b from-[#5AC8FA] to-[#007AFF] text-white border-white/30",
   },
 };
 
@@ -41,7 +41,7 @@ function formatMenuBarDate(date) {
       compact: timePart,
     };
   } catch {
-    return { full: "Sun Dec 6  9:30 PM", compact: "9:30 PM" };
+    return { full: "Sun Dec 27  8:15 PM", compact: "8:15 PM" };
   }
 }
 
@@ -51,17 +51,17 @@ function MacFolderIcon({ badge = null, className = "h-9 w-11 sm:h-10 sm:w-12" })
       viewBox="0 0 64 52"
       fill="none"
       aria-hidden="true"
-      className={`${className} drop-shadow-[0_4px_10px_rgba(35,25,52,0.45)]`}
+      className={`${className} drop-shadow-[0_4px_10px_rgba(0,0,0,0.48)]`}
     >
       <defs>
         <linearGradient id="macFolderBack" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#D7B8EC" />
-          <stop offset="100%" stopColor="#9A75BA" />
+          <stop offset="0%" stopColor="#4BA9F0" />
+          <stop offset="100%" stopColor="#1D6FC4" />
         </linearGradient>
         <linearGradient id="macFolderFront" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#F1DBF7" />
-          <stop offset="25%" stopColor="#D7B8EC" />
-          <stop offset="100%" stopColor="#9A75BA" />
+          <stop offset="0%" stopColor="#7FD6FB" />
+          <stop offset="28%" stopColor="#45A8EE" />
+          <stop offset="100%" stopColor="#1E73CE" />
         </linearGradient>
       </defs>
       {/* Back Tab + Plate */}
@@ -76,10 +76,10 @@ function MacFolderIcon({ badge = null, className = "h-9 w-11 sm:h-10 sm:w-12" })
         width="48"
         height="8"
         rx="2"
-        fill="#FDF2F0"
-        fillOpacity="0.72"
+        fill="#FFFFFF"
+        fillOpacity="0.86"
       />
-      {/* Front Lip */}
+      {/* Front Plate */}
       <rect
         x="3"
         y="13"
@@ -91,18 +91,18 @@ function MacFolderIcon({ badge = null, className = "h-9 w-11 sm:h-10 sm:w-12" })
       {/* Top Rim Highlight */}
       <path
         d="M8 14H56"
-        stroke="#FDF2F0"
-        strokeOpacity="0.75"
+        stroke="#FFFFFF"
+        strokeOpacity="0.65"
         strokeWidth="1.2"
         strokeLinecap="round"
       />
       {badge === "about" && (
-        <g opacity="0.95">
-          <circle cx="32" cy="28" r="4" fill="#231934" fillOpacity="0.82" />
+        <g opacity="0.85">
+          <circle cx="32" cy="28" r="4" fill="#0B3B73" fillOpacity="0.62" />
           <path
             d="M24.5 39C25.6 35.4 28.5 33.8 32 33.8C35.5 33.8 38.4 35.4 39.5 39"
-            stroke="#231934"
-            strokeOpacity="0.82"
+            stroke="#0B3B73"
+            strokeOpacity="0.62"
             strokeWidth="2.4"
             strokeLinecap="round"
           />
@@ -118,25 +118,25 @@ function MacPdfFileIcon({ className = "h-9 w-8 sm:h-10 sm:w-9" }) {
       viewBox="0 0 48 56"
       fill="none"
       aria-hidden="true"
-      className={`${className} drop-shadow-[0_4px_10px_rgba(35,25,52,0.45)]`}
+      className={`${className} drop-shadow-[0_4px_10px_rgba(0,0,0,0.48)]`}
     >
       <path
         d="M6 6C6 3.79086 7.79086 2 10 2H30L42 14V50C42 52.2091 40.2091 54 38 54H10C7.79086 54 6 52.2091 6 50V6Z"
-        fill="#FDF2F0"
+        fill="#FFFFFF"
       />
-      <path d="M30 2L42 14H33C31.3431 14 30 12.6569 30 11V2Z" fill="#EBD0D8" />
-      <rect x="11" y="20" width="26" height="2.5" rx="1.25" fill="#AF95B5" />
-      <rect x="11" y="26" width="20" height="2.5" rx="1.25" fill="#D7B8EC" />
-      <rect x="11" y="32" width="24" height="2.5" rx="1.25" fill="#EBD0D8" />
-      <rect x="10" y="39" width="28" height="10" rx="3" fill="#9A75BA" />
+      <path d="M30 2L42 14H33C31.3431 14 30 12.6569 30 11V2Z" fill="#E5E7EB" />
+      <rect x="11" y="20" width="26" height="2.5" rx="1.25" fill="#9CA3AF" />
+      <rect x="11" y="26" width="20" height="2.5" rx="1.25" fill="#D1D5DB" />
+      <rect x="11" y="32" width="24" height="2.5" rx="1.25" fill="#D1D5DB" />
+      <rect x="10" y="39" width="28" height="10" rx="3" fill="#E53935" />
       <text
         x="24"
         y="46.5"
         textAnchor="middle"
-        fill="#FDF2F0"
+        fill="#FFFFFF"
         fontSize="7"
         fontWeight="700"
-        fontFamily="system-ui, -apple-system, sans-serif"
+        fontFamily="-apple-system, BlinkMacSystemFont, system-ui, sans-serif"
       >
         PDF
       </text>
@@ -170,78 +170,71 @@ export default function MacOSDesktop({
   return (
     <div
       data-testid="macos-desktop"
-      className="relative flex-1 w-full h-full overflow-hidden select-none bg-[#231934]"
+      className="relative flex-1 w-full h-full overflow-hidden select-none bg-[#07111E]"
     >
-      {/* LAYER 0: Warm Pastel macOS Desktop Wallpaper (Deep Plum / Soft Lavender / Peach / Peach Rose / Purple) */}
+      {/* LAYER 0: Realistic macOS Coastal Twilight Wallpaper */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
         style={{
           background: [
-            "radial-gradient(85% 65% at 18% 18%, rgba(251, 206, 190, 0.48) 0%, transparent 60%)",
-            "radial-gradient(75% 65% at 84% 20%, rgba(215, 184, 236, 0.55) 0%, transparent 62%)",
-            "radial-gradient(70% 55% at 52% 85%, rgba(235, 208, 216, 0.38) 0%, transparent 62%)",
-            "radial-gradient(90% 70% at 50% 45%, rgba(154, 117, 186, 0.45) 0%, transparent 70%)",
-            "linear-gradient(155deg, #231934 0%, #3E2B57 42%, #9A75BA 78%, #231934 100%)",
+            "radial-gradient(62% 58% at 72% 56%, rgba(244, 184, 128, 0.52) 0%, rgba(204, 122, 74, 0.28) 38%, transparent 72%)",
+            "radial-gradient(60% 52% at 22% 18%, rgba(92, 170, 214, 0.30) 0%, transparent 66%)",
+            "linear-gradient(155deg, #07111E 0%, #10253F 34%, #194760 66%, #2B6274 86%, #0C1A2A 100%)",
           ].join(", "),
         }}
       >
-        {/* Layered SVG Pastel Aurora Waves */}
         <svg
           viewBox="0 0 900 450"
           preserveAspectRatio="none"
           className="absolute inset-0 h-full w-full"
         >
           <defs>
-            <linearGradient id="macWave1" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#FBCEBE" stopOpacity="0.34" />
-              <stop offset="50%" stopColor="#D7B8EC" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="#9A75BA" stopOpacity="0.36" />
+            <linearGradient id="coastalRidge1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#163E56" stopOpacity="0.72" />
+              <stop offset="100%" stopColor="#091A2C" stopOpacity="0.92" />
             </linearGradient>
-            <linearGradient id="macWave2" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#3B2A54" stopOpacity="0.72" />
-              <stop offset="45%" stopColor="#9A75BA" stopOpacity="0.52" />
-              <stop offset="100%" stopColor="#EBD0D8" stopOpacity="0.44" />
+            <linearGradient id="coastalRidge2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#112E44" stopOpacity="0.86" />
+              <stop offset="100%" stopColor="#071422" stopOpacity="0.96" />
             </linearGradient>
-            <linearGradient id="macWave3" x1="0" y1="1" x2="1" y2="0">
-              <stop offset="0%" stopColor="#231934" stopOpacity="0.9" />
-              <stop offset="55%" stopColor="#3B2A54" stopOpacity="0.82" />
-              <stop offset="100%" stopColor="#6C4E8E" stopOpacity="0.76" />
+            <linearGradient id="coastalRidge3" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#0A1A2A" stopOpacity="0.95" />
+              <stop offset="100%" stopColor="#050B14" stopOpacity="0.99" />
             </linearGradient>
           </defs>
           <path
-            d="M0 175 C 180 95, 360 245, 580 155 C 720 100, 825 140, 900 115 L 900 450 L 0 450 Z"
-            fill="url(#macWave1)"
+            d="M0 215 Q130 155, 280 198 Q460 140, 620 180 Q760 132, 900 175 L900 450 L0 450 Z"
+            fill="url(#coastalRidge1)"
           />
           <path
-            d="M0 245 C 210 185, 385 315, 620 225 C 755 175, 835 215, 900 190 L 900 450 L 0 450 Z"
-            fill="url(#macWave2)"
+            d="M0 278 Q155 220, 330 266 Q510 205, 690 256 Q810 216, 900 250 L900 450 L0 450 Z"
+            fill="url(#coastalRidge2)"
           />
           <path
-            d="M0 315 C 175 275, 410 385, 650 305 C 770 265, 845 295, 900 280 L 900 450 L 0 450 Z"
-            fill="url(#macWave3)"
+            d="M0 338 Q175 292, 360 328 Q560 282, 740 322 Q835 295, 900 318 L900 450 L0 450 Z"
+            fill="url(#coastalRidge3)"
           />
         </svg>
       </div>
 
-      {/* LAYER 1: Desktop Surface & Classic Top-Right Folder Structure */}
+      {/* LAYER 1: Desktop Surface & Right-Side macOS Icons */}
       <div className="absolute right-2.5 top-8 z-10 flex flex-col items-center gap-2 sm:right-3.5 sm:top-9 sm:gap-2.5">
         <div className="relative flex items-center">
-          {/* Pointer cue directing visitor to click the Portfolio folder */}
           {isFolderHighlighted && (
             <button
               type="button"
               onClick={onOpenPortfolio}
               aria-label="Click Portfolio folder to open"
               data-testid="folder-open-pointer"
-              className="animate-macosPointerNudge absolute right-full mr-2.5 flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#D7B8EC]/45 bg-[#231934]/85 px-2.5 py-1 text-[11px] font-medium text-[#FDF2F0] shadow-[0_6px_18px_rgba(35,25,52,0.55)] backdrop-blur-md transition-colors hover:bg-[#231934] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D7B8EC]"
+              className="animate-macosPointerNudge absolute right-full mr-2.5 flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/25 bg-[#111827]/85 px-2.5 py-1 text-[11px] font-medium text-white shadow-[0_6px_18px_rgba(0,0,0,0.48)] backdrop-blur-md transition-colors hover:bg-[#111827] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]"
             >
               <span>Click to open</span>
               <svg
                 viewBox="0 0 18 18"
                 fill="none"
                 aria-hidden="true"
-                className="h-3.5 w-3.5 text-[#FBCEBE]"
+                className="h-3.5 w-3.5 text-[#5AC8FA]"
               >
                 <path
                   d="M3.5 9H14.5M14.5 9L10 4.5M14.5 9L10 13.5"
@@ -260,28 +253,32 @@ export default function MacOSDesktop({
             aria-label="Open Portfolio folder"
             onClick={onOpenPortfolio}
             className={[
-              "group relative flex w-[68px] flex-col items-center rounded-lg px-1.5 py-1 transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D7B8EC]",
+              "group relative flex w-[68px] flex-col items-center rounded-lg px-1.5 py-1 transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]",
               isFolderHighlighted
-                ? "bg-[#FDF2F0]/20 ring-1 ring-[#D7B8EC]/85 shadow-[0_0_16px_rgba(215,184,236,0.38)]"
-                : "hover:bg-[#FDF2F0]/15 active:bg-[#FDF2F0]/25",
+                ? "bg-white/15 ring-1 ring-white/45 shadow-[0_0_14px_rgba(90,200,250,0.28)]"
+                : "hover:bg-white/15 active:bg-white/25",
             ].join(" ")}
           >
             <MacFolderIcon />
-            <span className="mt-0.5 text-center text-[11px] font-medium leading-tight text-[#FDF2F0] drop-shadow-[0_1px_3px_rgba(35,25,52,0.9)]">
+            <span
+              className={[
+                "mt-0.5 rounded px-1.5 text-center text-[11px] font-medium leading-tight text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]",
+                isFolderHighlighted ? "bg-[#0A84FF]" : "",
+              ].join(" ")}
+            >
               Portfolio
             </span>
 
-            {/* macOS Pointer Cursor resting on folder corner */}
             {isFolderHighlighted && (
               <svg
                 viewBox="0 0 24 24"
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-1.5 -right-1 h-5 w-5 drop-shadow-[0_2px_4px_rgba(35,25,52,0.65)]"
+                className="pointer-events-none absolute -bottom-1.5 -right-1 h-5 w-5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.65)]"
               >
                 <path
                   d="M5 3L19 11.5L12.5 13.2L9.5 19.5L5 3Z"
-                  fill="#231934"
-                  stroke="#FDF2F0"
+                  fill="#111111"
+                  stroke="#FFFFFF"
                   strokeWidth="1.8"
                   strokeLinejoin="round"
                 />
@@ -295,10 +292,10 @@ export default function MacOSDesktop({
           data-testid="desktop-folder-about"
           aria-label="Open About Me folder"
           onClick={onOpenAbout}
-          className="group flex w-[68px] flex-col items-center rounded-lg px-1.5 py-1 transition-all duration-150 hover:bg-[#FDF2F0]/15 active:bg-[#FDF2F0]/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D7B8EC]"
+          className="group flex w-[68px] flex-col items-center rounded-lg px-1.5 py-1 transition-all duration-150 hover:bg-white/15 active:bg-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]"
         >
           <MacFolderIcon badge="about" />
-          <span className="mt-0.5 text-center text-[11px] font-medium leading-tight text-[#FDF2F0] drop-shadow-[0_1px_3px_rgba(35,25,52,0.9)]">
+          <span className="mt-0.5 text-center text-[11px] font-medium leading-tight text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
             About Me
           </span>
         </button>
@@ -309,10 +306,10 @@ export default function MacOSDesktop({
             download
             data-testid="desktop-file-resume"
             aria-label="Download Resume.pdf"
-            className="group flex w-[68px] flex-col items-center rounded-lg px-1.5 py-1 transition-all duration-150 hover:bg-[#FDF2F0]/15 active:bg-[#FDF2F0]/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D7B8EC]"
+            className="group flex w-[68px] flex-col items-center rounded-lg px-1.5 py-1 transition-all duration-150 hover:bg-white/15 active:bg-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]"
           >
             <MacPdfFileIcon />
-            <span className="mt-0.5 text-center text-[11px] font-medium leading-tight text-[#FDF2F0] drop-shadow-[0_1px_3px_rgba(35,25,52,0.9)]">
+            <span className="mt-0.5 text-center text-[11px] font-medium leading-tight text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
               Resume.pdf
             </span>
           </a>
@@ -322,25 +319,24 @@ export default function MacOSDesktop({
       {/* LAYER 2: Finder Window Workspace */}
       <div className="pointer-events-none absolute inset-0 z-20">{children}</div>
 
-      {/* LAYER 3A: macOS Top Menu Bar */}
+      {/* LAYER 3A: Realistic macOS Top Menu Bar */}
       <header
         data-testid="macos-menubar"
-        className="absolute inset-x-0 top-0 z-30 flex h-6 items-center justify-between gap-2 whitespace-nowrap border-b border-[#D7B8EC]/20 bg-[#231934]/70 px-2.5 text-[11px] text-[#FDF2F0] backdrop-blur-md"
+        className="absolute inset-x-0 top-0 z-30 flex h-6 items-center justify-between gap-2 whitespace-nowrap border-b border-white/10 bg-[#0E131C]/72 px-2.5 text-[11px] text-white backdrop-blur-md"
       >
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-          {/* Custom Minimalist Geometric Apple-Inspired SVG Mark */}
           <svg
             viewBox="0 0 16 16"
             fill="currentColor"
             aria-hidden="true"
-            className="h-3 w-3 shrink-0 text-[#FDF2F0]"
+            className="h-3 w-3 shrink-0 text-white"
           >
             <path d="M10.4 2.1c.2-.8-.3-1.5-1.1-1.6-.7-.1-1.5.4-1.7 1.2-.2.7.3 1.4 1.1 1.5.7.1 1.5-.4 1.7-1.1ZM12.5 8.5c0-1.6 1.3-2.4 1.4-2.5-.8-1.1-2-1.3-2.4-1.3-1-.1-2 .6-2.5.6-.5 0-1.3-.6-2.2-.6-1.1 0-2.2.7-2.8 1.7-1.2 2-.3 5 .8 6.6.5.8 1.2 1.7 2.1 1.6.8 0 1.2-.5 2.2-.5 1 0 1.3.5 2.2.5.9 0 1.5-.8 2-1.6.6-.9.9-1.8.9-1.9-.1 0-1.7-.7-1.7-2.6Z" />
           </svg>
           <span className="font-semibold tracking-tight">Finder</span>
           <nav
             aria-label="macOS Finder menu"
-            className="hidden items-center gap-2.5 text-[#F1DBF7]/85 sm:flex"
+            className="hidden items-center gap-2.5 text-white/85 sm:flex"
           >
             <span>File</span>
             <span>Edit</span>
@@ -351,21 +347,18 @@ export default function MacOSDesktop({
           </nav>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 text-[#FDF2F0]/90">
+        <div className="flex shrink-0 items-center gap-2 text-white/90">
           {lastPressedKey ? (
-            <span className="rounded bg-[#9A75BA]/45 px-1.5 py-[1px] font-mono text-[10px] font-semibold text-[#FDF2F0]">
+            <span className="rounded bg-[#0A84FF]/70 px-1.5 py-[1px] font-mono text-[10px] font-semibold text-white">
               KEY: {lastPressedKey}
             </span>
           ) : (
-            <Keyboard
-              aria-hidden="true"
-              className="h-3 w-3 text-[#D7B8EC]"
-            />
+            <Keyboard aria-hidden="true" className="h-3 w-3 text-white/80" />
           )}
-          <Wifi aria-hidden="true" className="h-3 w-3 text-[#F1DBF7]/90" />
+          <Wifi aria-hidden="true" className="h-3 w-3 text-white/90" />
           <Search
             aria-hidden="true"
-            className="hidden h-3 w-3 text-[#F1DBF7]/90 sm:block"
+            className="hidden h-3 w-3 text-white/90 sm:block"
           />
           <span className="font-medium tabular-nums sm:hidden">
             {clockText.compact}
@@ -376,23 +369,23 @@ export default function MacOSDesktop({
         </div>
       </header>
 
-      {/* LAYER 3B: Frosted macOS Dock */}
+      {/* LAYER 3B: Realistic Frosted Glass macOS Dock */}
       <div
         data-testid="macos-dock"
         role="toolbar"
         aria-label="macOS Dock"
-        className="absolute bottom-1.5 left-1/2 z-30 flex max-w-[calc(100%-16px)] -translate-x-1/2 items-center gap-1.5 rounded-2xl border border-[#F1DBF7]/30 bg-[#F1DBF7]/20 px-2 py-1 shadow-[0_8px_24px_rgba(35,25,52,0.45)] backdrop-blur-xl sm:bottom-2 sm:gap-2 sm:px-2.5"
+        className="absolute bottom-1.5 left-1/2 z-30 flex max-w-[calc(100%-16px)] -translate-x-1/2 items-center gap-1.5 rounded-2xl border border-white/30 bg-white/20 px-2 py-1 shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:bottom-2 sm:gap-2 sm:px-2.5"
       >
-        {/* Dock: Portfolio / Finder */}
+        {/* Dock: Finder */}
         <button
           type="button"
           data-testid="dock-portfolio-btn"
           aria-label="Portfolio"
-          title="Portfolio"
+          title="Finder — Portfolio"
           onClick={onToggleDockPortfolio}
-          className="relative flex flex-col items-center rounded-xl transition-transform duration-150 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D7B8EC]"
+          className="relative flex flex-col items-center rounded-xl transition-transform duration-150 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#FDF2F0]/35 bg-gradient-to-b from-[#D7B8EC] to-[#9A75BA] text-[#231934] shadow-sm sm:h-8 sm:w-8">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/35 bg-gradient-to-b from-[#5AC8FA] to-[#007AFF] text-white shadow-sm sm:h-8 sm:w-8">
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -422,7 +415,7 @@ export default function MacOSDesktop({
             aria-hidden="true"
             className={[
               "mt-[2px] h-[3px] w-[3px] rounded-full transition-opacity duration-150",
-              isWindowOpen ? "bg-[#FDF2F0] opacity-100" : "opacity-0",
+              isWindowOpen ? "bg-white opacity-100" : "opacity-0",
             ].join(" ")}
           />
         </button>
@@ -433,9 +426,9 @@ export default function MacOSDesktop({
           aria-label="About Me"
           title="About Me"
           onClick={onOpenAbout}
-          className="relative flex flex-col items-center rounded-xl transition-transform duration-150 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D7B8EC]"
+          className="relative flex flex-col items-center rounded-xl transition-transform duration-150 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#FDF2F0]/35 bg-gradient-to-b from-[#F1DBF7] to-[#D7B8EC] text-[#231934] shadow-sm sm:h-8 sm:w-8">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/35 bg-gradient-to-b from-[#34C759] to-[#248A3D] text-white shadow-sm sm:h-8 sm:w-8">
             <User className="h-4 w-4" />
           </span>
           <span
@@ -443,7 +436,7 @@ export default function MacOSDesktop({
             className={[
               "mt-[2px] h-[3px] w-[3px] rounded-full transition-opacity duration-150",
               isWindowOpen && activeTab === "about"
-                ? "bg-[#FDF2F0] opacity-100"
+                ? "bg-white opacity-100"
                 : "opacity-0",
             ].join(" ")}
           />
@@ -451,7 +444,7 @@ export default function MacOSDesktop({
 
         <span
           aria-hidden="true"
-          className="mx-0.5 mb-[5px] h-5 w-px bg-[#FDF2F0]/30"
+          className="mx-0.5 mb-[5px] h-5 w-px bg-white/30"
         />
 
         {/* Dock: Social Links */}
@@ -467,7 +460,7 @@ export default function MacOSDesktop({
               rel={id === "email" ? undefined : "noreferrer"}
               aria-label={label}
               title={label}
-              className="relative flex flex-col items-center rounded-xl transition-transform duration-150 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D7B8EC]"
+              className="relative flex flex-col items-center rounded-xl transition-transform duration-150 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]"
             >
               <span
                 className={`flex h-7 w-7 items-center justify-center rounded-lg border shadow-sm sm:h-8 sm:w-8 ${style.bg}`}
@@ -489,9 +482,9 @@ export default function MacOSDesktop({
             download
             aria-label="Download Resume"
             title="Download Resume.pdf"
-            className="relative flex flex-col items-center rounded-xl transition-transform duration-150 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D7B8EC]"
+            className="relative flex flex-col items-center rounded-xl transition-transform duration-150 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#FDF2F0]/45 bg-gradient-to-b from-[#FDF2F0] to-[#EBD0D8] text-[#9A75BA] shadow-sm sm:h-8 sm:w-8">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-black/10 bg-gradient-to-b from-white to-[#F3F4F6] text-[#E53935] shadow-sm sm:h-8 sm:w-8">
               <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </span>
             <span
@@ -502,13 +495,13 @@ export default function MacOSDesktop({
         )}
       </div>
 
-      {/* LAYER 4: Subtle Display Glass Reflection Sheen */}
+      {/* LAYER 4: Subtle Display Glass Reflection */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-40"
         style={{
           background:
-            "linear-gradient(125deg, rgba(253, 242, 240, 0.16) 0%, rgba(241, 219, 247, 0.04) 30%, transparent 50%)",
+            "linear-gradient(125deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 30%, transparent 50%)",
         }}
       />
     </div>
