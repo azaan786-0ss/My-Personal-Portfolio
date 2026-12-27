@@ -42,25 +42,6 @@
   }
 }
 
-.imac-hover-pill {
-  position: fixed;
-  z-index: 30;
-  pointer-events: none;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(17, 24, 39, 0.9);
-  color: #f8fafc;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
-  backdrop-filter: blur(8px);
-  transform: translate(-50%, -140%);
-  transition: opacity 0.16s ease;
-  white-space: nowrap;
-}
-
 :root {
   --bg-panel: rgba(16, 18, 22, 0.84);
   --bg-surface: rgba(12, 13, 17, 0.94);

@@ -192,7 +192,8 @@ export function createStylizedCharacter({
   position = [-1.38, 0.018, -0.58],
   rotationY = 0.52,
   initialPose = 'Wave',
-  initialExpression = 'smile'
+  initialExpression = 'smile',
+  initialSeated = true
 } = {}) {
   const root = new THREE.Group();
   root.name = 'StylizedCompanionCharacter';
@@ -232,8 +233,8 @@ export function createStylizedCharacter({
     patrolPause: 0,
     manualTarget: null,
     keys: { w: false, a: false, s: false, d: false },
-    sitPhase: 'none', // 'none' | 'approaching' | 'aligning' | 'sitting_down' | 'seated' | 'standing_up' | 'stepping_out'
-    sitAmount: 0,
+    sitPhase: initialSeated ? 'seated' : 'none', // 'none' | 'approaching' | 'aligning' | 'sitting_down' | 'seated' | 'standing_up' | 'stepping_out'
+    sitAmount: initialSeated ? 1 : 0,
     lockedApproach: null,
     lockedChairYaw: 0,
     pendingModeAfterStand: null
@@ -263,8 +264,22 @@ export function createStylizedCharacter({
     rightFore: null,
     rightHand: null
   };
-  let currentChairZ = CHAIR_POS.z;
+  let userVisible = true;
+  let cinematicHidden = false;
+  function syncVisibility() {
+    root.visible = userVisible && !cinematicHidden;
+  }
+
+  let currentChairZ = initialSeated ? CHAIR_POS.z - 0.26 : CHAIR_POS.z;
   let isLoaded = false;
+
+  if (initialSeated) {
+    const startChairYaw = getChairYaw();
+    const startOffset = new THREE.Vector3(0, 0, 0.05).applyAxisAngle(new THREE.Vector3(0, 1, 0), startChairYaw);
+    root.position.set(CHAIR_POS.x + startOffset.x, -0.35, currentChairZ + startOffset.z);
+    root.rotation.y = startChairYaw + Math.PI;
+    if (onChairZChange) onChairZChange(currentChairZ);
+  }
 
   const pointerTarget = { x: 0, y: 0 };
   const lookCurrent = { x: 0, y: 0 };
@@ -480,7 +495,10 @@ export function createStylizedCharacter({
       }
 
       isLoaded = true;
-      playClip(preferredPose, true);
+      playClip(state.sitPhase === 'seated' ? 'Coding' : preferredPose, true);
+      if (state.sitPhase === 'seated' && mixer) {
+        mixer.update(0);
+      }
     },
     undefined,
     (err) => {
@@ -768,7 +786,12 @@ export function createStylizedCharacter({
       updatePropVisibility();
     },
     setVisible(visible) {
-      root.visible = Boolean(visible);
+      userVisible = Boolean(visible);
+      syncVisibility();
+    },
+    setCinematicHidden(hidden) {
+      cinematicHidden = Boolean(hidden);
+      syncVisibility();
     },
     update
   };

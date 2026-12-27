@@ -219,7 +219,6 @@ export function mountControlsPanel(root, callbacks) {
   }
 
   toggleSection.append(
-    createToggle('Show Character', true, callbacks.onShowCharacter),
     createToggle('Show 3D Character', true, (v) => {
       if (callbacks.onShowCompanion) callbacks.onShowCompanion(v);
     }),

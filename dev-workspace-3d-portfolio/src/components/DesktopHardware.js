@@ -43,8 +43,6 @@ export function createDesktopHardware(maxAnisotropy = 8) {
 
   const backShellMat = new THREE.MeshStandardMaterial({
     color: 0x14161a,
-    emissive: 0x3b82f6,
-    emissiveIntensity: 0.0,
     roughness: 0.45,
     metalness: 0.4,
     side: THREE.DoubleSide
@@ -62,12 +60,12 @@ export function createDesktopHardware(maxAnisotropy = 8) {
   const screenMat = new THREE.MeshStandardMaterial({
     map: screenTex,
     emissiveMap: screenTex,
-    // Keep diffuse low so room sunlight does not wash out display blacks or text
-    color: new THREE.Color(0x10141a),
+    // Keep diffuse low and roughness matte so lights never wash out or glare across text
+    color: new THREE.Color(0x0b0e13),
     emissive: new THREE.Color(0xffffff),
-    emissiveIntensity: 0.96,
-    roughness: 0.28,
-    metalness: 0.06
+    emissiveIntensity: 0.86,
+    roughness: 0.72,
+    metalness: 0.0
   });
   const screenMesh = new THREE.Mesh(createCurvedPlane(monWidth, monHeight, curveDepth), screenMat);
   screenMesh.position.set(0, monY, monZ);
@@ -218,24 +216,17 @@ export function createDesktopHardware(maxAnisotropy = 8) {
 
   const ultrawideHitMeshes = [screenMesh, backShell];
   let isDisplayPoweredOn = true;
-  let isUltrawideHovered = false;
 
   function syncUltrawideVisuals() {
-    screenMat.emissiveIntensity = isDisplayPoweredOn ? (isUltrawideHovered ? 1.1 : 0.96) : 0.0;
-    screenMat.color.setHex(isDisplayPoweredOn ? 0x10141a : 0x0b0e13);
-    screenLight.intensity = isDisplayPoweredOn ? (isUltrawideHovered ? 0.65 : 0.46) : 0.0;
-    backShellMat.emissiveIntensity = isDisplayPoweredOn && isUltrawideHovered ? 0.18 : 0.0;
+    screenMat.emissiveIntensity = isDisplayPoweredOn ? 0.86 : 0.0;
+    screenMat.color.setHex(isDisplayPoweredOn ? 0x0b0e13 : 0x080a0e);
+    screenLight.intensity = isDisplayPoweredOn ? 0.42 : 0.0;
   }
 
   return {
     group,
     monitorCenter: new THREE.Vector3(0, monY, monZ),
     ultrawideHitMeshes,
-    setUltrawideHovered(hovered) {
-      if (isUltrawideHovered === hovered) return;
-      isUltrawideHovered = hovered;
-      syncUltrawideVisuals();
-    },
     setPortalOpacity(alpha) {
       portalMat.opacity = THREE.MathUtils.clamp(alpha, 0, 1);
     },

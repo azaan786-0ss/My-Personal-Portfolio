@@ -7,11 +7,12 @@ function smoothstep(edge0, edge1, x) {
 }
 
 export class CinematicController {
-  constructor({ sceneManager, character, hardware, skillWall, furniture, overlays }) {
+  constructor({ sceneManager, character, companion, hardware, skillWall, furniture, overlays }) {
     this.sceneManager = sceneManager;
     this.camera = sceneManager.camera;
     this.controls = sceneManager.controls;
     this.character = character;
+    this.companion = companion;
     this.hardware = hardware;
     this.skillWall = skillWall;
     this.furniture = furniture;
@@ -31,18 +32,36 @@ export class CinematicController {
 
     this._buildCurves();
     this._bindScrollInputs();
+    this._onResize = () => this._buildCurves();
+    window.addEventListener('resize', this._onResize);
+  }
+
+  _getMonitorFitZ() {
+    const aspect = Math.max(0.6, (window.innerWidth || 1280) / (window.innerHeight || 720));
+    const fovRad = THREE.MathUtils.degToRad(37.5);
+    const halfTanV = Math.tan(fovRad / 2);
+    // Curved ultrawide bezel outer bounds (1.15m x 0.47m) + slight breathing margin
+    const targetW = 1.22;
+    const targetH = 0.52;
+    const distV = (targetH / 2) / halfTanV;
+    const distH = (targetW / 2) / (halfTanV * aspect);
+    const frontEdgeZ = -2.06;
+    return frontEdgeZ + THREE.MathUtils.clamp(Math.max(distV, distH), 0.78, 2.2);
   }
 
   _buildCurves() {
-    // Act 1 (0 -> 0.44) & Act 2 (0.44 -> 0.64): Continuous Rear Establishing -> Over-Shoulder -> Monitor Entry
+    const fitZ = this._getMonitorFitZ();
+    const sweepZ = Math.min(-0.52, fitZ + 0.18);
+
+    // Act 1 (0 -> 0.44) & Act 2 (0.44 -> 0.64): Rear Establishing -> Over-Shoulder -> Full Monitor Fit (no entry inside)
     this.act12PosCurve = new THREE.CatmullRomCurve3(
       [
-        new THREE.Vector3(0.0, 1.82, 1.62),     // Wide symmetrical rear view above seated developer
-        new THREE.Vector3(0.0, 1.48, 0.62),     // Lowering smoothly to eye level while dollying in
-        new THREE.Vector3(-0.34, 1.32, -0.34),  // Subtle diagonal shift behind left shoulder (Act 1 end)
-        new THREE.Vector3(-0.48, 1.24, -1.14),  // Three-quarter left sweep of ultrawide monitor
-        new THREE.Vector3(-0.18, 1.21, -1.58),  // Gliding horizontally to center of display
-        new THREE.Vector3(0.0, 1.2, -1.86)      // Pushing cleanly into the screen until bezels clear frame
+        new THREE.Vector3(0.0, 1.82, 1.62),         // Wide symmetrical rear view above desk
+        new THREE.Vector3(0.0, 1.48, 0.62),         // Lowering smoothly to eye level while dollying in
+        new THREE.Vector3(-0.34, 1.32, -0.34),      // Subtle diagonal shift behind left shoulder (Act 1 end)
+        new THREE.Vector3(-0.42, 1.24, sweepZ),     // Gentle three-quarter left sweep facing the monitor
+        new THREE.Vector3(-0.16, 1.21, fitZ + 0.1), // Gliding horizontally to center of display
+        new THREE.Vector3(0.0, 1.2, fitZ)           // Squarely frames the full monitor cleanly inside viewport
       ],
       false,
       'centripetal'
@@ -54,21 +73,21 @@ export class CinematicController {
         new THREE.Vector3(0.0, 1.22, -1.96),
         new THREE.Vector3(-0.08, 1.21, -2.08),
         new THREE.Vector3(-0.04, 1.2, -2.12),
-        new THREE.Vector3(0.0, 1.2, -2.14),
-        new THREE.Vector3(0.0, 1.2, -2.18)
+        new THREE.Vector3(0.0, 1.2, -2.12),
+        new THREE.Vector3(0.0, 1.2, -2.12)
       ],
       false,
       'centripetal'
     );
 
-    // Act 3 (0.72 -> 1.0): Pull back from Monitor -> Rightward Dolly -> Interactive Skill Wall Exhibition -> Wide 3/4 Finale
+    // Act 3 (0.72 -> 1.0): Pull back from Monitor Fit -> Rightward Dolly -> Interactive Skill Wall -> Wide 3/4 Finale
     this.act3PosCurve = new THREE.CatmullRomCurve3(
       [
-        new THREE.Vector3(0.0, 1.2, -1.86),     // Exit monitor smoothly
-        new THREE.Vector3(0.18, 1.28, -1.26),   // Pull back around right side of monitor
-        new THREE.Vector3(0.45, 1.42, -0.42),   // Rightward orbit revealing Skill Wall
-        new THREE.Vector3(0.62, 1.44, -0.35),   // Exact SKILL_WALL_INTERACTIVE_PAUSE sweet spot (~0.86)
-        new THREE.Vector3(-0.55, 1.56, 1.38)    // Stable 3/4 wide finale framing monitor, developer & Skill Wall
+        new THREE.Vector3(0.0, 1.2, fitZ),          // Starts cleanly from exact full-monitor fit view
+        new THREE.Vector3(0.24, 1.28, fitZ + 0.24), // Smooth pull back around right side of monitor
+        new THREE.Vector3(0.45, 1.42, -0.42),       // Rightward orbit revealing Skill Wall
+        new THREE.Vector3(0.62, 1.44, -0.35),       // Exact SKILL_WALL_INTERACTIVE_PAUSE sweet spot (~0.86)
+        new THREE.Vector3(-0.55, 1.56, 1.38)        // Stable 3/4 wide finale framing monitor & Skill Wall
       ],
       false,
       'centripetal'
@@ -76,11 +95,11 @@ export class CinematicController {
 
     this.act3LookCurve = new THREE.CatmullRomCurve3(
       [
-        new THREE.Vector3(0.0, 1.2, -2.18),
+        new THREE.Vector3(0.0, 1.2, -2.12),
         new THREE.Vector3(0.85, 1.28, -1.65),
         new THREE.Vector3(2.45, 1.4, -0.68),
-        new THREE.Vector3(3.16, 1.44, -0.35),   // Centered squarely on the interactive Skill Wall
-        new THREE.Vector3(1.18, 1.28, -1.12)    // Balanced wide composition of workstation + developer + Skill Wall
+        new THREE.Vector3(3.16, 1.44, -0.35),       // Centered squarely on the interactive Skill Wall
+        new THREE.Vector3(1.18, 1.28, -1.12)        // Balanced wide composition of workstation & Skill Wall
       ],
       false,
       'centripetal'
@@ -259,6 +278,8 @@ export class CinematicController {
     this.hardware.setPortalOpacity(0);
     this.skillWall.setRevealProgress(1);
     if (this.character) this.character.releaseFromCinematic();
+    if (this.companion) this.companion.setCinematicHidden(false);
+    if (this.furniture?.chairRoot) this.furniture.chairRoot.visible = true;
 
     this.overlays.setCinematicMode(false);
     this.overlays.updateHeroReveal(0);
@@ -315,15 +336,18 @@ export class CinematicController {
     }
     this.sceneManager.setDepthOfField(dofFocus, dofAperture);
 
-    // 2. Seamless Monitor Portal Layer & Portfolio Hero Reveal
-    const portalIn = smoothstep(0.55, 0.635, p);
-    const portalOut = 1 - smoothstep(0.715, 0.765, p);
-    const portalOpacity = portalIn * portalOut;
-    this.hardware.setPortalOpacity(portalOpacity);
+    // 2. Keep the real 3D monitor screen cleanly visible (no portal fade or full-screen text overlay)
+    this.hardware.setPortalOpacity(0);
+    this.overlays.updateHeroReveal(0, p);
 
-    const heroIn = smoothstep(0.61, 0.695, p);
-    const heroOut = 1 - smoothstep(0.715, 0.75, p);
-    this.overlays.updateHeroReveal(heroIn * heroOut, p);
+    // Hide the seated character and chair backrest while the camera sits directly behind the chair during the monitor view
+    const hideForMonitorView = p >= 0.48 && p <= 0.74;
+    if (this.companion) {
+      this.companion.setCinematicHidden(hideForMonitorView);
+    }
+    if (this.furniture?.chairRoot) {
+      this.furniture.chairRoot.visible = !hideForMonitorView;
+    }
 
     // 3. Developer Typing, Posture Settle & Natural Head Turn toward Skill Wall
     const typingWeight = 1 - smoothstep(0.3, 0.44, p);
@@ -338,7 +362,7 @@ export class CinematicController {
     // 5. Update Scroll Progress HUD Label
     let chapterLabel = 'Act I · The Studio';
     if (p >= TIMELINE.ACT1_END && p < TIMELINE.HERO_HOLD_END) {
-      chapterLabel = 'Act II · Entering the Work';
+      chapterLabel = 'Act II · The Monitor';
     } else if (
       this.skillWallState === CINEMATIC_STATES.SKILL_WALL_INTERACTIVE_PAUSE ||
       this.skillWallState === CINEMATIC_STATES.CONTINUE_INVITATION

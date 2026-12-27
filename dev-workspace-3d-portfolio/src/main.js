@@ -42,7 +42,8 @@ function bootstrap() {
     position: [-1.38, 0.018, -0.58],
     rotationY: 0.52,
     initialPose: 'Wave',
-    initialExpression: 'smile'
+    initialExpression: 'smile',
+    initialSeated: true
   });
 
   sceneManager.scene.add(
@@ -87,6 +88,7 @@ function bootstrap() {
   const cinematic = new CinematicController({
     sceneManager,
     character,
+    companion,
     hardware,
     skillWall,
     furniture,
@@ -95,10 +97,6 @@ function bootstrap() {
 
   const domEl = sceneManager.renderer.domElement;
   let prevControlsEnabled = false;
-  const hoverPill = document.createElement('div');
-  hoverPill.className = 'imac-hover-pill is-hidden';
-  hoverPill.textContent = 'macOS Portfolio · Click to open';
-  uiRoot.appendChild(hoverPill);
 
   const monitorOverlay = mountMonitorOverlay({
     onOpenChange: (isOpen) => {
@@ -106,8 +104,6 @@ function bootstrap() {
       if (isOpen) {
         prevControlsEnabled = sceneManager.controls.enabled;
         sceneManager.controls.enabled = false;
-        hardware.setUltrawideHovered(false);
-        hoverPill.classList.add('is-hidden');
         domEl.style.cursor = 'default';
       } else {
         sceneManager.controls.enabled = !cinematic.active ? true : prevControlsEnabled;
@@ -136,7 +132,11 @@ function bootstrap() {
       cameraController.goTo(
         key,
         false,
-        key === 'avatar' ? (character ? character.root.position : companion.root.position) : null
+        key === 'companion'
+          ? companion.root.position
+          : key === 'avatar'
+            ? (character ? character.root.position : companion.root.position)
+            : null
       );
     },
     onMoodSelect: (mood) => lighting.setMood(mood),
@@ -162,7 +162,6 @@ function bootstrap() {
       }
       companion.toggleSit();
     },
-    onShowCharacter: (v) => character?.setVisible(v),
     onShowCompanion: (v) => companion.setVisible(v),
     onCompanionPose: (pose) => companion.setPose(pose),
     onCompanionExpression: (expr) => companion.setExpression(expr),
@@ -177,6 +176,7 @@ function bootstrap() {
 
   cinematic.enterCinematic(true);
   controlsUI.setCinematicActive(true);
+  controlsUI.setSitButtonState(true);
 
   // =========================================================================
   // 3D Raycasting: Interactive Skill Wall Hover/Click + Free-Orbit Floor/Chair
@@ -193,13 +193,11 @@ function bootstrap() {
 
   function canInteractWithMonitors() {
     if (monitorOverlay.isOpen()) return false;
-    return !cinematic.active || cinematic.currentProgress < 0.56;
+    return !cinematic.active || cinematic.currentProgress < 0.74;
   }
 
   domEl.addEventListener('pointermove', (e) => {
     if (monitorOverlay.isOpen()) {
-      hardware.setUltrawideHovered(false);
-      hoverPill.classList.add('is-hidden');
       domEl.style.cursor = 'default';
       return;
     }
@@ -208,22 +206,15 @@ function bootstrap() {
     companion.setPointerNDC(pointer.x, pointer.y);
     raycaster.setFromCamera(pointer, sceneManager.camera);
 
-    // 1. Ultrawide macOS Monitor hover cue
+    // 1. Ultrawide monitor clickable cursor (no hover pill or glow effect)
     if (canInteractWithMonitors()) {
       const ultrawideHits = raycaster.intersectObjects(hardware.ultrawideHitMeshes, false);
-
       if (ultrawideHits.length > 0) {
-        hardware.setUltrawideHovered(true);
         skillWall.clearHover();
-        hoverPill.style.left = `${e.clientX}px`;
-        hoverPill.style.top = `${e.clientY}px`;
-        hoverPill.classList.remove('is-hidden');
         domEl.style.cursor = 'pointer';
         return;
       }
     }
-    hardware.setUltrawideHovered(false);
-    hoverPill.classList.add('is-hidden');
 
     // 2. Skill Display Wall hover
     if (!cinematic.isSkillWallInteractive()) {

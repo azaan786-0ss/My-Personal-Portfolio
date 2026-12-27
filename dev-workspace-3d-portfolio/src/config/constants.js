@@ -34,8 +34,8 @@ export const CAMERA_PRESETS = {
   },
   companion: {
     label: '3D Character',
-    position: [-0.28, 1.34, 1.48],
-    target: [-1.38, 1.02, -0.58]
+    position: [-0.85, 1.34, 0.08],
+    target: [0.0, 1.02, -1.37]
   },
   desktop: {
     label: 'Desktop Setup',

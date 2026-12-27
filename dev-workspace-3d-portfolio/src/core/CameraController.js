@@ -21,6 +21,9 @@ export class CameraController {
     if (presetKey === 'avatar' && dynamicTarget) {
       this.goalTarget.set(dynamicTarget.x, 1.04, dynamicTarget.z);
       this.goalPos.set(dynamicTarget.x + 0.65, 1.32, dynamicTarget.z + 1.48);
+    } else if (presetKey === 'companion' && dynamicTarget) {
+      this.goalTarget.set(dynamicTarget.x, 1.02, dynamicTarget.z);
+      this.goalPos.set(dynamicTarget.x - 0.85, 1.34, dynamicTarget.z + 1.45);
     } else {
       this.goalPos.set(...preset.position);
       this.goalTarget.set(...preset.target);
