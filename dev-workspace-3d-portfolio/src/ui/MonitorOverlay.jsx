@@ -133,6 +133,10 @@ export function mountMonitorOverlay({ onOpenChange } = {}) {
     },
     isOpen() {
       return openState;
+    },
+    dispose() {
+      root.unmount();
+      mountEl.remove();
     }
   };
 }

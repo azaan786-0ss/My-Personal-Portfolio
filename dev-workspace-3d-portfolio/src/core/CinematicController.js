@@ -379,6 +379,15 @@ export class CinematicController {
     this.overlays.showMobileSkillsSheet(false);
   }
 
+  dispose() {
+    clearTimeout(this._inviteTimer);
+    window.removeEventListener('wheel', this._onWheel);
+    window.removeEventListener('touchstart', this._onTouchStart);
+    window.removeEventListener('touchmove', this._onTouchMove);
+    window.removeEventListener('keydown', this._onKeyDown);
+    window.removeEventListener('resize', this._onResize);
+  }
+
   update(delta) {
     if (!this.active) return;
 

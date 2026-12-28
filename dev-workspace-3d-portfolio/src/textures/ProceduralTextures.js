@@ -82,16 +82,18 @@ export function createDeskWoodTexture() {
   return tex;
 }
 
-export function createCharcoalWallTexture() {
+export function createWallTexture(baseHex = '#333438') {
   const { canvas, ctx } = makeCanvas(512, 512);
-  ctx.fillStyle = '#333438';
+  ctx.fillStyle = baseHex;
   ctx.fillRect(0, 0, 512, 512);
 
+  // Subtle neutral plaster micro-grain that preserves the true base wall color
   for (let i = 0; i < 16000; i++) {
     const x = Math.random() * 512;
     const y = Math.random() * 512;
-    const v = 45 + Math.floor(Math.random() * 18);
-    ctx.fillStyle = `rgba(${v},${v},${v + 2},0.35)`;
+    const bright = Math.random() > 0.5;
+    const alpha = 0.015 + Math.random() * 0.03;
+    ctx.fillStyle = bright ? `rgba(255,255,255,${alpha})` : `rgba(0,0,0,${alpha})`;
     ctx.fillRect(x, y, 2, 2);
   }
 
@@ -101,6 +103,10 @@ export function createCharcoalWallTexture() {
   tex.repeat.set(4, 2);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
+}
+
+export function createCharcoalWallTexture() {
+  return createWallTexture('#333438');
 }
 
 export function createRugTexture() {

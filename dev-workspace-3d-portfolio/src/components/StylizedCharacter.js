@@ -477,7 +477,8 @@ export function createStylizedCharacter({
         }
         if (!obj.isMesh) return;
         const isGlass = obj.name === 'GlassesLenses';
-        obj.castShadow = !isGlass;
+        const skipShadow = isGlass || /^(Eyes|Teeth|Tongue|Lashes|Brows|Watch|GlassesFrame)$/.test(obj.name);
+        obj.castShadow = !skipShadow;
         obj.receiveShadow = !isGlass && obj.name !== 'Eyes';
         obj.frustumCulled = false;
         if (obj.morphTargetDictionary && obj.morphTargetInfluences) {

@@ -10,7 +10,7 @@ export class SceneManager {
     this.container = container;
     this.updatables = [];
     this.clock = new THREE.Clock();
-    this.usePostProcessing = true;
+    this.usePostProcessing = false;
 
     this.scene = new THREE.Scene();
 
@@ -24,7 +24,7 @@ export class SceneManager {
       powerPreference: 'high-performance'
     });
     this.renderer.setSize(width, height);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -102,6 +102,8 @@ export class SceneManager {
     window.removeEventListener('resize', this._onResize);
     this.renderer.setAnimationLoop(null);
     this.controls.dispose();
+    this.composer?.dispose?.();
     this.renderer.dispose();
+    this.renderer.domElement?.remove();
   }
 }

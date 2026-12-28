@@ -101,6 +101,7 @@ function Act2MonitorScreenApp({ controllerRef, onBackToStudio, onContinueToSkill
         id="act2-monitor-screen"
         onWheel={handleWheel}
         style={{
+          display: 'none',
           opacity: 0,
           transform: 'scale(0.95)',
           pointerEvents: 'none',
@@ -205,6 +206,7 @@ export function mountAct2MonitorScreen({ onBackToStudio, onContinueToSkills, onE
       const isActive = interactive || clamped > 0.92;
       document.body.classList.toggle('act2-monitor-active', isActive);
 
+      node.style.display = clamped > 0.001 || isActive ? 'flex' : 'none';
       node.style.opacity = clamped.toFixed(3);
       node.style.transform = `scale(${(0.95 + 0.05 * clamped).toFixed(4)})`;
       node.style.pointerEvents = isActive ? 'auto' : 'none';
@@ -222,6 +224,11 @@ export function mountAct2MonitorScreen({ onBackToStudio, onContinueToSkills, onE
       if (bar) {
         bar.style.width = `${Math.round(Math.max(0, Math.min(1, progress)) * 100)}%`;
       }
+    },
+    dispose() {
+      document.body.classList.remove('act2-monitor-active');
+      reactRoot.unmount();
+      mountEl.remove();
     }
   };
 }

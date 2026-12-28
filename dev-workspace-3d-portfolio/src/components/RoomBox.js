@@ -2,17 +2,16 @@ import * as THREE from 'three';
 import { ROOM } from '../config/constants.js';
 import {
   createHardwoodTexture,
-  createCharcoalWallTexture,
-  createRugTexture,
-  createExteriorBackdropTexture
+  createWallTexture,
+  createRugTexture
 } from '../textures/ProceduralTextures.js';
+import { createCircularWindow } from './CircularWindow3D.js';
 
 export function createRoomBox() {
   const group = new THREE.Group();
   group.name = 'RoomBox';
 
   const ledMaterials = [];
-  const blindSlats = [];
 
   // 1. Hardwood Floor
   const floorTex = createHardwoodTexture();
@@ -27,20 +26,31 @@ export function createRoomBox() {
   floor.receiveShadow = true;
   group.add(floor);
 
-  // 2. Matte Charcoal Back Wall, Right Wall & Ceiling
-  const wallTex = createCharcoalWallTexture();
-  const wallMat = new THREE.MeshStandardMaterial({
-    map: wallTex,
+  // 2. Individual Wall Materials (Back Wall, Right Wall, Left Wall) & Ceiling
+  const backWallMat = new THREE.MeshStandardMaterial({
+    map: createWallTexture('#333438'),
     roughness: 0.9,
     metalness: 0.02
   });
 
-  const backWall = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.width, ROOM.height), wallMat);
+  const rightWallMat = new THREE.MeshStandardMaterial({
+    map: createWallTexture('#333438'),
+    roughness: 0.9,
+    metalness: 0.02
+  });
+
+  const leftWallMat = new THREE.MeshStandardMaterial({
+    map: createWallTexture('#A3AB9D'), // Pale Moss
+    roughness: 0.9,
+    metalness: 0.02
+  });
+
+  const backWall = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.width, ROOM.height), backWallMat);
   backWall.position.set(0, ROOM.height / 2, ROOM.backWallZ);
   backWall.receiveShadow = true;
   group.add(backWall);
 
-  const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.depth, ROOM.height), wallMat);
+  const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.depth, ROOM.height), rightWallMat);
   rightWall.rotation.y = -Math.PI / 2;
   rightWall.position.set(ROOM.rightWallX, ROOM.height / 2, 0);
   rightWall.receiveShadow = true;
@@ -72,71 +82,58 @@ export function createRoomBox() {
   baseboardLed.position.set(0, 0.106, ROOM.backWallZ + 0.02);
   group.add(baseboardLed);
 
-  // 4. Left Wall with Window Cutout & Interactive Venetian Blinds
+  // 4. Left Wall (Pale Moss) with Seamless Circular Window Cutout & Architectural Circular Window
   const leftWallGroup = new THREE.Group();
-  const winMinZ = -1.65;
-  const winMaxZ = 1.45;
-  const winMinY = 0.72;
-  const winMaxY = 2.82;
+  const winCenterZ = -0.1;
+  const winCenterY = 1.77;
+  const winRadius = 0.96;
+  const wallThickness = 0.14;
 
-  const wallSegments = [
-    { w: ROOM.depth, h: winMinY, y: winMinY / 2, z: 0 },
-    { w: ROOM.depth, h: ROOM.height - winMaxY, y: winMaxY + (ROOM.height - winMaxY) / 2, z: 0 },
-    {
-      w: winMinZ - -ROOM.depth / 2,
-      h: winMaxY - winMinY,
-      y: (winMinY + winMaxY) / 2,
-      z: (-ROOM.depth / 2 + winMinZ) / 2
-    },
-    {
-      w: ROOM.depth / 2 - winMaxZ,
-      h: winMaxY - winMinY,
-      y: (winMinY + winMaxY) / 2,
-      z: (winMaxZ + ROOM.depth / 2) / 2
-    }
-  ];
+  const wallShape = new THREE.Shape();
+  wallShape.moveTo(-ROOM.depth / 2, 0);
+  wallShape.lineTo(ROOM.depth / 2, 0);
+  wallShape.lineTo(ROOM.depth / 2, ROOM.height);
+  wallShape.lineTo(-ROOM.depth / 2, ROOM.height);
+  wallShape.closePath();
 
-  wallSegments.forEach((seg) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.14, seg.h, seg.w), wallMat);
-    mesh.position.set(ROOM.leftWallX, seg.y, seg.z);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    leftWallGroup.add(mesh);
+  // After rotation.y = +PI/2, shape X maps to -Z, so +0.10 aligns with world z = -0.10
+  const holePath = new THREE.Path();
+  holePath.absarc(-winCenterZ, winCenterY, winRadius, 0, Math.PI * 2, true);
+  wallShape.holes.push(holePath);
+
+  const leftWallGeo = new THREE.ExtrudeGeometry(wallShape, {
+    depth: wallThickness,
+    bevelEnabled: false,
+    curveSegments: 64
   });
+  leftWallGeo.translate(0, 0, -wallThickness / 2);
 
-  const frameMat = new THREE.MeshStandardMaterial({ color: 0x1a1c20, roughness: 0.55, metalness: 0.25 });
-  const sill = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.045, winMaxZ - winMinZ + 0.14), frameMat);
-  sill.position.set(ROOM.leftWallX + 0.04, winMinY, (winMinZ + winMaxZ) / 2);
-  sill.receiveShadow = true;
-  leftWallGroup.add(sill);
-
-  const exteriorTex = createExteriorBackdropTexture();
-  const exterior = new THREE.Mesh(
-    new THREE.PlaneGeometry(winMaxZ - winMinZ + 0.4, winMaxY - winMinY + 0.4),
-    new THREE.MeshBasicMaterial({ map: exteriorTex })
-  );
-  exterior.rotation.y = Math.PI / 2;
-  exterior.position.set(ROOM.leftWallX - 0.35, (winMinY + winMaxY) / 2, (winMinZ + winMaxZ) / 2);
-  leftWallGroup.add(exterior);
-
-  const slatCount = 34;
-  const slatMat = new THREE.MeshStandardMaterial({
-    color: 0x26282e,
-    roughness: 0.45,
-    metalness: 0.35
-  });
-  const slatGeo = new THREE.BoxGeometry(0.036, 0.004, winMaxZ - winMinZ - 0.04);
-  for (let i = 0; i < slatCount; i++) {
-    const t = i / (slatCount - 1);
-    const y = winMinY + 0.06 + t * (winMaxY - winMinY - 0.12);
-    const slat = new THREE.Mesh(slatGeo, slatMat);
-    slat.position.set(ROOM.leftWallX + 0.02, y, (winMinZ + winMaxZ) / 2);
-    slat.rotation.z = THREE.MathUtils.degToRad(22);
-    slat.castShadow = true;
-    slat.receiveShadow = true;
-    blindSlats.push(slat);
-    leftWallGroup.add(slat);
+  // Normalize planar UVs so the Pale Moss plaster grain tiles cleanly around the circle
+  const posAttr = leftWallGeo.attributes.position;
+  const uvAttr = leftWallGeo.attributes.uv;
+  for (let i = 0; i < posAttr.count; i++) {
+    const u = (posAttr.getX(i) + ROOM.depth / 2) / ROOM.depth;
+    const v = posAttr.getY(i) / ROOM.height;
+    uvAttr.setXY(i, u, v);
   }
+  uvAttr.needsUpdate = true;
+
+  const leftWallMesh = new THREE.Mesh(leftWallGeo, leftWallMat);
+  leftWallMesh.rotation.y = Math.PI / 2;
+  leftWallMesh.position.set(ROOM.leftWallX, 0, 0);
+  leftWallMesh.castShadow = true;
+  leftWallMesh.receiveShadow = true;
+  leftWallGroup.add(leftWallMesh);
+
+  const circularWindow = createCircularWindow({
+    radius: winRadius,
+    wallThickness,
+    initialMood: 'sunset'
+  });
+  circularWindow.group.rotation.y = Math.PI / 2;
+  circularWindow.group.position.set(ROOM.leftWallX, winCenterY, winCenterZ);
+  leftWallGroup.add(circularWindow.group);
+
   group.add(leftWallGroup);
 
   // 5. Textured Area Rug
@@ -150,15 +147,24 @@ export function createRoomBox() {
   rug.receiveShadow = true;
   group.add(rug);
 
+  const wallMaterials = {
+    back: backWallMat,
+    right: rightWallMat,
+    left: leftWallMat
+  };
+
   return {
     group,
     walkableMeshes: [floor, rug],
     ledMaterials,
-    setBlindsTilt(degrees) {
-      const rad = THREE.MathUtils.degToRad(degrees);
-      blindSlats.forEach((slat) => {
-        slat.rotation.z = rad;
-      });
+    wallMaterials,
+    circularWindow,
+    setWallColor(wall, hexColor) {
+      const mat = wallMaterials[wall];
+      if (!mat) return;
+      if (mat.map) mat.map.dispose();
+      mat.map = createWallTexture(hexColor);
+      mat.needsUpdate = true;
     }
   };
 }

@@ -111,7 +111,6 @@ export function mountControlsPanel(root, callbacks) {
   }
 
   sliderSection.append(
-    createSlider('Venetian Blinds Tilt', 0, 75, 22, 1, '°', callbacks.onBlindsTilt),
     createSlider('Warm LED Strips', 0, 150, 100, 5, '%', (v) => callbacks.onLedStrength(v / 100)),
     createSlider('Chair Swivel', -180, 180, 0, 5, '°', callbacks.onChairSwivel),
     createSlider('Character Turn', -180, 180, 0, 5, '°', callbacks.onCharacterTurn),

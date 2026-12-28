@@ -73,6 +73,9 @@ body {
 
 .is-hidden {
   opacity: 0 !important;
+  visibility: hidden !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   pointer-events: none !important;
   transform: translateY(8px);
 }

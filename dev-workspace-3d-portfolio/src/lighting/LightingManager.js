@@ -10,30 +10,27 @@ export class LightingManager {
     this.currentMood = 'golden';
 
     this._setupLights();
-    this._setupVolumetricBeams();
-    this._setupDustMotes();
     this.setMood('golden');
   }
 
   _setupLights() {
-    this.sunLight = new THREE.DirectionalLight(0xffc88a, 3.2);
-    this.sunLight.position.set(-5.6, 2.9, 0.85);
-    this.sunLight.target.position.set(0.6, 0.4, -1.65);
+    // Realistic sunlight pouring strictly through the circular left-wall window (no open-edge leak)
+    this.sunLight = new THREE.SpotLight(0xffc88a, 42, 12, Math.PI / 4.2, 0.45, 1.35);
+    this.sunLight.position.set(-4.35, 2.38, 0.14);
+    this.sunLight.target.position.set(0.35, 0.25, -0.82);
     this.sunLight.castShadow = true;
     this.sunLight.shadow.mapSize.set(2048, 2048);
-    this.sunLight.shadow.camera.near = 0.5;
-    this.sunLight.shadow.camera.far = 14;
-    this.sunLight.shadow.camera.left = -3.8;
-    this.sunLight.shadow.camera.right = 3.8;
-    this.sunLight.shadow.camera.top = 3.5;
-    this.sunLight.shadow.camera.bottom = -2.0;
-    this.sunLight.shadow.bias = -0.0005;
+    this.sunLight.shadow.camera.near = 0.6;
+    this.sunLight.shadow.camera.far = 10.5;
+    this.sunLight.shadow.bias = -0.0004;
+    this.sunLight.shadow.normalBias = 0.02;
     this.scene.add(this.sunLight, this.sunLight.target);
 
-    this.hemiLight = new THREE.HemisphereLight(0xffe4c4, 0x26211e, 0.62);
+    // Warm indoor ambient bounce so shaded walls stay rich and readable instead of black
+    this.hemiLight = new THREE.HemisphereLight(0xffe4c4, 0x2a2623, 0.92);
     this.scene.add(this.hemiLight);
 
-    this.fillLight = new THREE.DirectionalLight(0xcbd5e1, 0.45);
+    this.fillLight = new THREE.DirectionalLight(0xcbd5e1, 0.55);
     this.fillLight.position.set(1.8, 2.4, 3.2);
     this.scene.add(this.fillLight);
 
@@ -46,49 +43,6 @@ export class LightingManager {
     this.scene.add(this.rearDeskLight, this.shelfBounceLight);
   }
 
-  _setupVolumetricBeams() {
-    this.beamGroup = new THREE.Group();
-    this.beamMat = new THREE.MeshBasicMaterial({
-      color: 0xffd59e,
-      transparent: true,
-      opacity: 0.14,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide
-    });
-
-    const beamGeo = new THREE.PlaneGeometry(3.4, 0.36);
-    for (let i = 0; i < 4; i++) {
-      const beam = new THREE.Mesh(beamGeo, this.beamMat);
-      beam.position.set(-1.55, 1.25 + i * 0.34, -0.75 + i * 0.38);
-      beam.rotation.y = 0.32;
-      beam.rotation.z = -0.34;
-      this.beamGroup.add(beam);
-    }
-    this.scene.add(this.beamGroup);
-  }
-
-  _setupDustMotes() {
-    const count = 90;
-    const positions = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      positions[i * 3] = -2.8 + Math.random() * 5.2;
-      positions[i * 3 + 1] = 0.35 + Math.random() * 2.4;
-      positions[i * 3 + 2] = -2.1 + Math.random() * 2.8;
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    const mat = new THREE.PointsMaterial({
-      color: 0xffe4b8,
-      size: 0.016,
-      transparent: true,
-      opacity: 0.38,
-      depthWrite: false
-    });
-    this.dustMotes = new THREE.Points(geo, mat);
-    this.scene.add(this.dustMotes);
-  }
-
   setMood(moodKey) {
     const mood = LIGHTING_MOODS[moodKey];
     if (!mood) return;
@@ -96,12 +50,12 @@ export class LightingManager {
 
     this.scene.background = new THREE.Color(mood.background);
     this.sunLight.color.setHex(mood.sunColor);
-    this.sunLight.intensity = mood.sunIntensity;
+    // SpotLight uses candelas with distance falloff, scaled naturally from mood intensity
+    this.sunLight.intensity = mood.sunIntensity * 14;
     this.hemiLight.color.setHex(mood.hemiSky);
     this.hemiLight.groundColor.setHex(mood.hemiGround);
-    this.hemiLight.intensity = mood.hemiIntensity;
-    this.fillLight.intensity = mood.fillIntensity;
-    this.beamMat.opacity = mood.beamOpacity;
+    this.hemiLight.intensity = mood.hemiIntensity * 1.45;
+    this.fillLight.intensity = mood.fillIntensity * 1.15;
     this.renderer.toneMappingExposure = mood.exposure;
   }
 
@@ -114,17 +68,5 @@ export class LightingManager {
     this.shelfBounceLight.intensity = 1.15 * multiplier;
   }
 
-  setBlindsTiltFactor(degrees) {
-    const openness = Math.max(0.15, Math.cos(THREE.MathUtils.degToRad(degrees)));
-    const mood = LIGHTING_MOODS[this.currentMood];
-    this.sunLight.intensity = mood.sunIntensity * openness;
-    this.beamMat.opacity = mood.beamOpacity * openness;
-  }
-
-  update(elapsed) {
-    if (this.dustMotes) {
-      this.dustMotes.position.y = Math.sin(elapsed * 0.35) * 0.04;
-      this.dustMotes.rotation.y = elapsed * 0.015;
-    }
-  }
+  update() {}
 }

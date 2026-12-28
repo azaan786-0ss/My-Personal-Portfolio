@@ -21,6 +21,8 @@ import { mountAct2MonitorScreen } from './ui/Act2MonitorScreen.jsx';
 function bootstrap() {
   const container = document.getElementById('canvas-container');
   const uiRoot = document.getElementById('ui-root');
+  if (container) container.innerHTML = '';
+  if (uiRoot) uiRoot.innerHTML = '';
 
   const sceneManager = new SceneManager(container);
   const cameraController = new CameraController(sceneManager.camera, sceneManager.controls);
@@ -150,12 +152,15 @@ function bootstrap() {
             : null
       );
     },
-    onMoodSelect: (mood) => lighting.setMood(mood),
-    onBlindsTilt: (deg) => {
-      roomBox.setBlindsTilt(deg);
-      lighting.setBlindsTiltFactor(deg);
+    onMoodSelect: (mood) => {
+      lighting.setMood(mood);
+      const windowMoodMap = { golden: 'sunset', day: 'day', night: 'night' };
+      roomBox.circularWindow?.setMood(windowMoodMap[mood] || 'sunset');
     },
-    onLedStrength: (val) => lighting.setLedIntensity(val),
+    onLedStrength: (val) => {
+      lighting.setLedIntensity(val);
+      roomBox.circularWindow?.setLedIntensity(val);
+    },
     onChairSwivel: (deg) => furniture.setChairSwivel(deg),
     onCharacterTurn: (deg) => companion.setTurnDegrees(deg),
     onWalkPace: (pace) => companion.setWalkPace(pace),
@@ -312,18 +317,21 @@ function bootstrap() {
     ArrowRight: 'd'
   };
 
-  window.addEventListener('keydown', (e) => {
+  const onKeyDown = (e) => {
     if (cinematic.active || monitorOverlay.isOpen()) return;
     if (e.code in keyMap) {
       companion.setKey(keyMap[e.code], true);
     }
-  });
+  };
 
-  window.addEventListener('keyup', (e) => {
+  const onKeyUp = (e) => {
     if (e.code in keyMap) {
       companion.setKey(keyMap[e.code], false);
     }
-  });
+  };
+
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
 
   // =========================================================================
   // Master Frame Loop
@@ -333,6 +341,7 @@ function bootstrap() {
     cameraController.update(delta);
     furniture.update(delta, pcPowerOn);
     lighting.update(elapsed);
+    roomBox.circularWindow?.update(elapsed);
     // Old procedural developer character commented out:
     // character.update(delta, elapsed, (isSeated) => {
     //   controlsUI.setSitButtonState(isSeated);
@@ -343,6 +352,30 @@ function bootstrap() {
   });
 
   sceneManager.start();
+
+  return () => {
+    window.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('keyup', onKeyUp);
+    cinematic.dispose();
+    act2MonitorScreen.dispose();
+    monitorOverlay.dispose();
+    sceneManager.dispose();
+    if (container) container.innerHTML = '';
+    if (uiRoot) uiRoot.innerHTML = '';
+  };
 }
 
-bootstrap();
+// Guard against duplicate WebGL canvases, animation loops, and listeners during Vite HMR
+if (typeof window.__portfolioCleanup === 'function') {
+  window.__portfolioCleanup();
+}
+window.__portfolioCleanup = bootstrap();
+
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => {
+    if (typeof window.__portfolioCleanup === 'function') {
+      window.__portfolioCleanup();
+      window.__portfolioCleanup = null;
+    }
+  });
+}
