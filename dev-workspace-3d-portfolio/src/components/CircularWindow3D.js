@@ -431,256 +431,413 @@ function drawFoliageCluster(ctx, cx, cy, rx, ry, count, seed, palette, scaleRang
 const DEFAULT_BRANCH_PALETTE = ['#18280d', '#294214', '#415f1d', '#627f25', '#8fa52f', '#bcc842'];
 const DEFAULT_CLUSTER_PALETTE = ['#101c09', '#1c310e', '#2f4d16', '#4c6d1f', '#7a962a', '#b3c23d', '#d6de58'];
 
-function renderOutdoorSceneTexture(moodKey) {
-  const mood = CIRCULAR_WINDOW_MOODS[moodKey] || CIRCULAR_WINDOW_MOODS.sunset;
+const BASE_REPEAT = 0.84;
+const BASE_OFFSET = (1 - BASE_REPEAT) / 2; // 0.08 UV margin in every direction for smooth parallax
+
+function makeLayerTex(drawFn) {
   const canvas = document.createElement('canvas');
   canvas.width = 1000;
   canvas.height = 1000;
   const ctx = canvas.getContext('2d');
-
-  // Clip to circle
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(500, 500, 500, 0, Math.PI * 2);
-  ctx.clip();
-
-  // 1. Sky gradient
-  const skyGrad = ctx.createLinearGradient(420, 0, 580, 720);
-  skyGrad.addColorStop(0.0, mood.skyStops[0]);
-  skyGrad.addColorStop(0.28, mood.skyStops[1]);
-  skyGrad.addColorStop(0.56, mood.skyStops[2]);
-  skyGrad.addColorStop(0.76, mood.skyStops[3]);
-  skyGrad.addColorStop(0.9, mood.skyStops[4]);
-  skyGrad.addColorStop(1.0, mood.skyStops[5]);
-  ctx.fillStyle = skyGrad;
-  ctx.fillRect(0, 0, 1000, 760);
-
-  // Large atmospheric sun/moon glow
-  const sunR = mood.isNight ? 380 : 460;
-  const sunGlow = ctx.createRadialGradient(mood.sunX, mood.sunY, 8, mood.sunX, mood.sunY, sunR);
-  sunGlow.addColorStop(0.0, mood.sunCore);
-  sunGlow.addColorStop(0.1, mood.sunMid);
-  sunGlow.addColorStop(0.28, mood.sunOuter);
-  sunGlow.addColorStop(0.58, 'rgba(255, 160, 80, 0.14)');
-  sunGlow.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
-  ctx.save();
-  ctx.globalAlpha = mood.isNight ? 0.55 : 0.85;
-  ctx.fillStyle = sunGlow;
-  ctx.fillRect(0, 0, 1000, 760);
-  ctx.restore();
-
-  // Night sky stars
-  if (mood.isNight) {
-    const rand = seededRandom(909);
-    for (let i = 0; i < 68; i++) {
-      ctx.save();
-      ctx.globalAlpha = 0.35 + rand() * 0.6;
-      ctx.fillStyle = '#e6f0ff';
-      ctx.beginPath();
-      ctx.arc(120 + rand() * 760, 40 + rand() * 470, 0.7 + rand() * 1.45, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-  }
-
-  // Soft clouds
-  ctx.save();
-  ctx.filter = 'blur(8px)';
-  ctx.globalAlpha = mood.isNight ? 0.36 : 0.72;
-  const cloudGrad = ctx.createLinearGradient(0, 440, 0, 520);
-  cloudGrad.addColorStop(0, mood.cloudStops[0]);
-  cloudGrad.addColorStop(0.48, mood.cloudStops[1]);
-  cloudGrad.addColorStop(0.82, mood.cloudStops[2]);
-  cloudGrad.addColorStop(1, mood.cloudStops[3]);
-  ctx.fillStyle = cloudGrad;
-  ctx.beginPath();
-  ctx.ellipse(760, 474, 185, 24, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.ellipse(660, 488, 125, 18, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = mood.cloudWispColor;
-  ctx.globalAlpha = mood.isNight ? 0.24 : 0.52;
-  ctx.beginPath();
-  ctx.ellipse(335, 518, 155, 15, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  // Sun or Moon disc
-  const coreHalo = ctx.createRadialGradient(mood.sunX, mood.sunY, 4, mood.sunX, mood.sunY, 96);
-  coreHalo.addColorStop(0, mood.sunCore);
-  coreHalo.addColorStop(0.35, mood.sunMid);
-  coreHalo.addColorStop(0.68, 'rgba(255,160,70,0.28)');
-  coreHalo.addColorStop(1, 'rgba(255,160,70,0)');
-  ctx.fillStyle = coreHalo;
-  ctx.beginPath();
-  ctx.arc(mood.sunX, mood.sunY, 96, 0, Math.PI * 2);
-  ctx.fill();
-
-  if (mood.isNight) {
-    ctx.fillStyle = '#f2f7ff';
-    ctx.beginPath();
-    ctx.arc(mood.sunX, mood.sunY, 24, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(195, 211, 235, 0.5)';
-    ctx.beginPath();
-    ctx.arc(mood.sunX - 7, mood.sunY - 5, 5.5, 0, Math.PI * 2);
-    ctx.arc(mood.sunX + 6, mood.sunY + 4, 4.2, 0, Math.PI * 2);
-    ctx.fill();
-  } else {
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.ellipse(mood.sunX, mood.sunY, moodKey === 'day' ? 18 : 16, moodKey === 'day' ? 18 : 11, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // 2. Layered Misty Mountains
-  const drawRidgeLayer = (pts, topColor, botColor, seed, rough) => {
-    const g = ctx.createLinearGradient(0, 580, 0, 920);
-    g.addColorStop(0, topColor);
-    g.addColorStop(1, botColor);
-    drawMountainPath(ctx, pts, 110, rough, seed);
-    ctx.fillStyle = g;
-    ctx.fill();
-  };
-
-  drawRidgeLayer(
-    [
-      { x: -50, y: 618 }, { x: 140, y: 602 }, { x: 290, y: 610 }, { x: 430, y: 598 },
-      { x: 560, y: 606 }, { x: 690, y: 599 }, { x: 830, y: 592 }, { x: 1050, y: 600 }
-    ],
-    mood.ridgeFar, mood.mistColor, 401, 7.5
-  );
-  drawRidgeLayer(
-    [
-      { x: -50, y: 614 }, { x: 120, y: 604 }, { x: 265, y: 614 }, { x: 410, y: 632 },
-      { x: 545, y: 654 }, { x: 675, y: 638 }, { x: 830, y: 618 }, { x: 1050, y: 622 }
-    ],
-    mood.ridgeMid1, mood.mistColor, 402, 9.5
-  );
-  drawRidgeLayer(
-    [
-      { x: -50, y: 634 }, { x: 145, y: 622 }, { x: 315, y: 642 }, { x: 475, y: 676 },
-      { x: 595, y: 704 }, { x: 745, y: 682 }, { x: 895, y: 656 }, { x: 1050, y: 648 }
-    ],
-    mood.ridgeMid2, mood.mistColor, 403, 11
-  );
-
-  // Valley mist band
-  ctx.save();
-  ctx.filter = 'blur(14px)';
-  ctx.globalAlpha = mood.isNight ? 0.25 : 0.42;
-  ctx.fillStyle = mood.mistColor;
-  ctx.beginPath();
-  ctx.ellipse(585, 668, 390, 34, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  drawRidgeLayer(
-    [
-      { x: -50, y: 684 }, { x: 165, y: 670 }, { x: 345, y: 700 }, { x: 515, y: 734 },
-      { x: 675, y: 738 }, { x: 845, y: 702 }, { x: 1050, y: 674 }
-    ],
-    mood.ridgeNear, '#243a3c', 404, 13
-  );
-
-  // Foreground valley mist
-  ctx.save();
-  ctx.filter = 'blur(14px)';
-  ctx.globalAlpha = mood.isNight ? 0.24 : 0.36;
-  ctx.fillStyle = mood.mistColor;
-  ctx.beginPath();
-  ctx.ellipse(515, 754, 275, 28, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  // 3. Valley Forest Canopy
-  ctx.save();
-  ctx.filter = `brightness(${mood.foliageBrightness})`;
-  drawForestCanopy(ctx, 806, 46, 32, 101, '#213a2a', '#2f4d34', '#6e8c4c');
-  drawForestCanopy(ctx, 854, 54, 28, 202, '#172d1c', '#254227', '#5f7e38');
-  drawForestCanopy(ctx, 912, 58, 24, 303, '#102112', '#1d351b', '#4e6e29');
-
-  // Night fireflies
-  if (mood.isNight) {
-    ctx.filter = 'none';
-    const rand = seededRandom(909);
-    for (let i = 0; i < 14; i++) {
-      const fx = 130 + rand() * 720;
-      const fy = 640 + rand() * 260;
-      const g = ctx.createRadialGradient(fx, fy, 1, fx, fy, 10);
-      g.addColorStop(0, '#ffe680');
-      g.addColorStop(1, 'rgba(255,230,128,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(fx, fy, 10, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.filter = `brightness(${mood.foliageBrightness})`;
-  }
-
-  // 4. Foreground Framing Botanical Foliage
-  drawBranch(ctx, [{ x: 240, y: 40 }, { x: 410, y: 125 }, { x: 585, y: 270 }], 20, [1.05, 1.75], 11, DEFAULT_BRANCH_PALETTE, 3);
-  drawBranch(ctx, [{ x: 310, y: 20 }, { x: 445, y: 78 }, { x: 545, y: 145 }], 14, [0.95, 1.55], 22, DEFAULT_BRANCH_PALETTE, 2.4);
-  drawBranch(ctx, [{ x: 145, y: 155 }, { x: 295, y: 248 }, { x: 430, y: 310 }], 18, [1.0, 1.65], 33, DEFAULT_BRANCH_PALETTE, 2.8);
-  drawBranch(ctx, [{ x: 95, y: 250 }, { x: 215, y: 335 }, { x: 345, y: 408 }], 16, [0.95, 1.55], 44, DEFAULT_BRANCH_PALETTE, 2.4);
-  drawBranch(ctx, [{ x: 65, y: 315 }, { x: 140, y: 405 }, { x: 218, y: 495 }], 15, [0.9, 1.5], 55, DEFAULT_BRANCH_PALETTE, 2.2);
-
-  drawFoliageCluster(ctx, 155, 195, 125, 110, 48, 66, DEFAULT_CLUSTER_PALETTE, [1.0, 1.75]);
-  drawFoliageCluster(ctx, 175, 715, 165, 175, 72, 77, DEFAULT_CLUSTER_PALETTE, [1.05, 1.85]);
-  drawFoliageCluster(ctx, 275, 795, 145, 130, 58, 88, DEFAULT_CLUSTER_PALETTE, [0.95, 1.7]);
-  drawBranch(ctx, [{ x: 35, y: 540 }, { x: 115, y: 585 }, { x: 195, y: 615 }], 14, [0.9, 1.5], 99, DEFAULT_BRANCH_PALETTE);
-
-  drawBranch(ctx, [{ x: 345, y: 970 }, { x: 355, y: 895 }, { x: 330, y: 825 }], 12, [1.05, 1.6], 111, ['#3a571c', '#618024', '#8ea82e', '#b8c73e', '#d6de58']);
-  drawBranch(ctx, [{ x: 515, y: 985 }, { x: 510, y: 910 }, { x: 500, y: 850 }], 13, [1.0, 1.65], 122, ['#3a571c', '#658525', '#92ad30', '#bccb42', '#d9e05a']);
-  drawBranch(ctx, [{ x: 645, y: 970 }, { x: 655, y: 910 }, { x: 685, y: 855 }], 12, [0.95, 1.55], 133, ['#38541b', '#5e7d23', '#8ca62e', '#b7c740', '#d6de58']);
-  drawBranch(ctx, [{ x: 765, y: 925 }, { x: 805, y: 815 }, { x: 865, y: 715 }], 18, [0.95, 1.55], 144, ['#2d4717', '#4e6e20', '#7c992b', '#a8bc38', '#cdd64f']);
-  drawFoliageCluster(ctx, 760, 895, 110, 75, 38, 155, DEFAULT_CLUSTER_PALETTE, [0.85, 1.45]);
-  ctx.restore();
-
-  // Warm inner glass vignette rim
-  const rim = ctx.createRadialGradient(500, 500, 440, 500, 500, 500);
-  rim.addColorStop(0, 'rgba(0,0,0,0)');
-  rim.addColorStop(0.85, 'rgba(0,0,0,0.18)');
-  rim.addColorStop(1, 'rgba(255, 195, 115, 0.35)');
-  ctx.fillStyle = rim;
-  ctx.fillRect(0, 0, 1000, 1000);
-
-  ctx.restore();
-
+  drawFn(ctx);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.repeat.set(BASE_REPEAT, BASE_REPEAT);
+  tex.offset.set(BASE_OFFSET, BASE_OFFSET);
   tex.needsUpdate = true;
+  return tex;
+}
+
+function renderOutdoorSceneLayers(moodKey) {
+  const mood = CIRCULAR_WINDOW_MOODS[moodKey] || CIRCULAR_WINDOW_MOODS.day;
+
+  // Layer 0: Sky, stars, drifting clouds, sun/moon
+  const sky = makeLayerTex((ctx) => {
+    const skyGrad = ctx.createLinearGradient(420, 0, 580, 720);
+    skyGrad.addColorStop(0.0, mood.skyStops[0]);
+    skyGrad.addColorStop(0.28, mood.skyStops[1]);
+    skyGrad.addColorStop(0.56, mood.skyStops[2]);
+    skyGrad.addColorStop(0.76, mood.skyStops[3]);
+    skyGrad.addColorStop(0.9, mood.skyStops[4]);
+    skyGrad.addColorStop(1.0, mood.skyStops[5]);
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, 1000, 1000);
+
+    const sunR = mood.isNight ? 380 : 460;
+    const sunGlow = ctx.createRadialGradient(mood.sunX, mood.sunY, 8, mood.sunX, mood.sunY, sunR);
+    sunGlow.addColorStop(0.0, mood.sunCore);
+    sunGlow.addColorStop(0.1, mood.sunMid);
+    sunGlow.addColorStop(0.28, mood.sunOuter);
+    sunGlow.addColorStop(0.58, 'rgba(255, 160, 80, 0.14)');
+    sunGlow.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+    ctx.save();
+    ctx.globalAlpha = mood.isNight ? 0.55 : 0.85;
+    ctx.fillStyle = sunGlow;
+    ctx.fillRect(0, 0, 1000, 1000);
+    ctx.restore();
+
+    if (mood.isNight) {
+      const rand = seededRandom(909);
+      for (let i = 0; i < 68; i++) {
+        ctx.save();
+        ctx.globalAlpha = 0.35 + rand() * 0.6;
+        ctx.fillStyle = '#e6f0ff';
+        ctx.beginPath();
+        ctx.arc(120 + rand() * 760, 40 + rand() * 470, 0.7 + rand() * 1.45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    const coreHalo = ctx.createRadialGradient(mood.sunX, mood.sunY, 4, mood.sunX, mood.sunY, 96);
+    coreHalo.addColorStop(0, mood.sunCore);
+    coreHalo.addColorStop(0.35, mood.sunMid);
+    coreHalo.addColorStop(0.68, 'rgba(255,160,70,0.28)');
+    coreHalo.addColorStop(1, 'rgba(255,160,70,0)');
+    ctx.fillStyle = coreHalo;
+    ctx.beginPath();
+    ctx.arc(mood.sunX, mood.sunY, 96, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (mood.isNight) {
+      ctx.fillStyle = '#f2f7ff';
+      ctx.beginPath();
+      ctx.arc(mood.sunX, mood.sunY, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(195, 211, 235, 0.5)';
+      ctx.beginPath();
+      ctx.arc(mood.sunX - 7, mood.sunY - 5, 5.5, 0, Math.PI * 2);
+      ctx.arc(mood.sunX + 6, mood.sunY + 4, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(mood.sunX, mood.sunY, moodKey === 'day' ? 18 : 16, moodKey === 'day' ? 18 : 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+
+  // Layer 0b: Drifting cloud banks & wispy cirrus (transparent)
+  const clouds = makeLayerTex((ctx) => {
+    ctx.save();
+    ctx.filter = 'blur(11px)';
+    ctx.globalAlpha = mood.isNight ? 0.18 : 0.38;
+    ctx.fillStyle = mood.cloudWispColor;
+    ctx.beginPath();
+    ctx.ellipse(670, 392, 145, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(425, 425, 130, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.filter = 'blur(8px)';
+    ctx.globalAlpha = mood.isNight ? 0.38 : 0.78;
+    const cloudGrad = ctx.createLinearGradient(0, 440, 0, 520);
+    cloudGrad.addColorStop(0, mood.cloudStops[0]);
+    cloudGrad.addColorStop(0.48, mood.cloudStops[1]);
+    cloudGrad.addColorStop(0.82, mood.cloudStops[2]);
+    cloudGrad.addColorStop(1, mood.cloudStops[3]);
+    ctx.fillStyle = cloudGrad;
+    ctx.beginPath();
+    ctx.ellipse(760, 474, 185, 24, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(660, 488, 125, 18, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(765, 522, 165, 16, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = mood.cloudWispColor;
+    ctx.globalAlpha = mood.isNight ? 0.26 : 0.56;
+    ctx.beginPath();
+    ctx.ellipse(335, 518, 155, 15, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(225, 482, 110, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // Layer 1: Layered misty mountains (transparent above ridge line)
+  const mountains = makeLayerTex((ctx) => {
+    const drawRidgeLayer = (pts, topColor, botColor, seed, rough) => {
+      const g = ctx.createLinearGradient(0, 580, 0, 960);
+      g.addColorStop(0, topColor);
+      g.addColorStop(1, botColor);
+      drawMountainPath(ctx, pts, 110, rough, seed);
+      ctx.fillStyle = g;
+      ctx.fill();
+    };
+
+    drawRidgeLayer(
+      [
+        { x: -50, y: 618 }, { x: 140, y: 602 }, { x: 290, y: 610 }, { x: 430, y: 598 },
+        { x: 560, y: 606 }, { x: 690, y: 599 }, { x: 830, y: 592 }, { x: 1050, y: 600 }
+      ],
+      mood.ridgeFar, mood.mistColor, 401, 7.5
+    );
+    drawRidgeLayer(
+      [
+        { x: -50, y: 614 }, { x: 120, y: 604 }, { x: 265, y: 614 }, { x: 410, y: 632 },
+        { x: 545, y: 654 }, { x: 675, y: 638 }, { x: 830, y: 618 }, { x: 1050, y: 622 }
+      ],
+      mood.ridgeMid1, mood.mistColor, 402, 9.5
+    );
+    drawRidgeLayer(
+      [
+        { x: -50, y: 634 }, { x: 145, y: 622 }, { x: 315, y: 642 }, { x: 475, y: 676 },
+        { x: 595, y: 704 }, { x: 745, y: 682 }, { x: 895, y: 656 }, { x: 1050, y: 648 }
+      ],
+      mood.ridgeMid2, mood.mistColor, 403, 11
+    );
+
+    ctx.save();
+    ctx.filter = 'blur(14px)';
+    ctx.globalAlpha = mood.isNight ? 0.25 : 0.42;
+    ctx.fillStyle = mood.mistColor;
+    ctx.beginPath();
+    ctx.ellipse(585, 668, 390, 34, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    drawRidgeLayer(
+      [
+        { x: -50, y: 684 }, { x: 165, y: 670 }, { x: 345, y: 700 }, { x: 515, y: 734 },
+        { x: 675, y: 738 }, { x: 845, y: 702 }, { x: 1050, y: 674 }
+      ],
+      mood.ridgeNear, '#243a3c', 404, 13
+    );
+
+    ctx.save();
+    ctx.filter = 'blur(14px)';
+    ctx.globalAlpha = mood.isNight ? 0.24 : 0.36;
+    ctx.fillStyle = mood.mistColor;
+    ctx.beginPath();
+    ctx.ellipse(515, 754, 275, 28, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // Layer 1b: Drifting valley mist banks (transparent)
+  const mist = makeLayerTex((ctx) => {
+    ctx.save();
+    ctx.filter = 'blur(14px)';
+    ctx.globalAlpha = mood.isNight ? 0.26 : 0.42;
+    ctx.fillStyle = mood.mistColor;
+    ctx.beginPath();
+    ctx.ellipse(515, 754, 275, 29, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = mood.isNight ? 0.18 : 0.28;
+    ctx.fillStyle = mood.isNight ? '#82a6d6' : '#ebe1cc';
+    ctx.beginPath();
+    ctx.ellipse(660, 734, 210, 20, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = mood.isNight ? 0.16 : 0.24;
+    ctx.fillStyle = mood.mistColor;
+    ctx.beginPath();
+    ctx.ellipse(395, 742, 165, 18, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // Layer 2: Valley forest canopy + night fireflies (transparent above trees)
+  const forest = makeLayerTex((ctx) => {
+    ctx.save();
+    ctx.filter = `brightness(${mood.foliageBrightness})`;
+    drawForestCanopy(ctx, 806, 46, 32, 101, '#213a2a', '#2f4d34', '#6e8c4c');
+    drawForestCanopy(ctx, 854, 54, 28, 202, '#172d1c', '#254227', '#5f7e38');
+    drawForestCanopy(ctx, 912, 58, 24, 303, '#102112', '#1d351b', '#4e6e29');
+    ctx.restore();
+
+    if (mood.isNight) {
+      const rand = seededRandom(909);
+      for (let i = 0; i < 14; i++) {
+        const fx = 130 + rand() * 720;
+        const fy = 640 + rand() * 260;
+        const g = ctx.createRadialGradient(fx, fy, 1, fx, fy, 10);
+        g.addColorStop(0, '#ffe680');
+        g.addColorStop(1, 'rgba(255,230,128,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(fx, fy, 10, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  });
+
+  // Layer 3: Foreground framing botanical branches & foliage clusters
+  const foliage = makeLayerTex((ctx) => {
+    ctx.save();
+    ctx.filter = `brightness(${mood.foliageBrightness})`;
+    drawBranch(ctx, [{ x: 240, y: 40 }, { x: 410, y: 125 }, { x: 585, y: 270 }], 20, [1.05, 1.75], 11, DEFAULT_BRANCH_PALETTE, 3);
+    drawBranch(ctx, [{ x: 310, y: 20 }, { x: 445, y: 78 }, { x: 545, y: 145 }], 14, [0.95, 1.55], 22, DEFAULT_BRANCH_PALETTE, 2.4);
+    drawBranch(ctx, [{ x: 145, y: 155 }, { x: 295, y: 248 }, { x: 430, y: 310 }], 18, [1.0, 1.65], 33, DEFAULT_BRANCH_PALETTE, 2.8);
+    drawBranch(ctx, [{ x: 95, y: 250 }, { x: 215, y: 335 }, { x: 345, y: 408 }], 16, [0.95, 1.55], 44, DEFAULT_BRANCH_PALETTE, 2.4);
+    drawBranch(ctx, [{ x: 65, y: 315 }, { x: 140, y: 405 }, { x: 218, y: 495 }], 15, [0.9, 1.5], 55, DEFAULT_BRANCH_PALETTE, 2.2);
+
+    drawFoliageCluster(ctx, 155, 195, 125, 110, 48, 66, DEFAULT_CLUSTER_PALETTE, [1.0, 1.75]);
+    drawFoliageCluster(ctx, 175, 715, 165, 175, 72, 77, DEFAULT_CLUSTER_PALETTE, [1.05, 1.85]);
+    drawFoliageCluster(ctx, 275, 795, 145, 130, 58, 88, DEFAULT_CLUSTER_PALETTE, [0.95, 1.7]);
+    drawBranch(ctx, [{ x: 35, y: 540 }, { x: 115, y: 585 }, { x: 195, y: 615 }], 14, [0.9, 1.5], 99, DEFAULT_BRANCH_PALETTE);
+
+    drawBranch(ctx, [{ x: 345, y: 970 }, { x: 355, y: 895 }, { x: 330, y: 825 }], 12, [1.05, 1.6], 111, ['#3a571c', '#618024', '#8ea82e', '#b8c73e', '#d6de58']);
+    drawBranch(ctx, [{ x: 515, y: 985 }, { x: 510, y: 910 }, { x: 500, y: 850 }], 13, [1.0, 1.65], 122, ['#3a571c', '#658525', '#92ad30', '#bccb42', '#d9e05a']);
+    drawBranch(ctx, [{ x: 645, y: 970 }, { x: 655, y: 910 }, { x: 685, y: 855 }], 12, [0.95, 1.55], 133, ['#38541b', '#5e7d23', '#8ca62e', '#b7c740', '#d6de58']);
+    drawBranch(ctx, [{ x: 765, y: 925 }, { x: 805, y: 815 }, { x: 865, y: 715 }], 18, [0.95, 1.55], 144, ['#2d4717', '#4e6e20', '#7c992b', '#a8bc38', '#cdd64f']);
+    drawFoliageCluster(ctx, 760, 895, 110, 75, 38, 155, DEFAULT_CLUSTER_PALETTE, [0.85, 1.45]);
+    ctx.restore();
+  });
+
+  return { sky, clouds, mountains, mist, forest, foliage };
+}
+
+function createWindLayerMaterial(map, {
+  swayX = 0.011,
+  swayY = 0.0045,
+  flutter = 0.0028,
+  speed = 1.25,
+  edgeAnchor = 1.0
+} = {}) {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      uMap: { value: map },
+      uTime: { value: 0 },
+      uRepeat: { value: new THREE.Vector2(BASE_REPEAT, BASE_REPEAT) },
+      uOffset: { value: new THREE.Vector2(BASE_OFFSET, BASE_OFFSET) },
+      uSwayX: { value: swayX },
+      uSwayY: { value: swayY },
+      uFlutter: { value: flutter },
+      uSpeed: { value: speed },
+      uEdgeAnchor: { value: edgeAnchor }
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uMap;
+      uniform float uTime;
+      uniform vec2 uRepeat;
+      uniform vec2 uOffset;
+      uniform float uSwayX;
+      uniform float uSwayY;
+      uniform float uFlutter;
+      uniform float uSpeed;
+      uniform float uEdgeAnchor;
+      varying vec2 vUv;
+
+      void main() {
+        // Anchor branches near the circular frame edge while inner leafy tips sway freely
+        float r = length(vUv - vec2(0.5)) * 2.0;
+        float flex = mix(1.0, pow(clamp(1.0 - r * 0.85, 0.0, 1.0), 0.72), uEdgeAnchor);
+
+        // Organic breeze gust envelope + primary sway + subtle leaf flutter
+        float gust = 0.68 + 0.32 * sin(uTime * 0.48 + 0.6);
+        float primaryWave = sin(uTime * uSpeed + vUv.y * 2.9 + vUv.x * 1.35);
+        float crossWave = cos(uTime * (uSpeed * 0.78) + vUv.x * 2.6 - vUv.y * 1.2);
+        float leafFlutter = sin(uTime * (uSpeed * 2.4) + vUv.x * 13.0 + vUv.y * 9.0);
+
+        vec2 windOffset = vec2(
+          (primaryWave * uSwayX * gust + leafFlutter * uFlutter) * flex,
+          (crossWave * uSwayY * gust + leafFlutter * uFlutter * 0.35) * flex
+        );
+
+        vec2 uv = clamp(vUv * uRepeat + uOffset + windOffset, vec2(0.002), vec2(0.998));
+        vec4 texColor = texture2D(uMap, uv);
+        if (texColor.a < 0.01) discard;
+
+        gl_FragColor = texColor;
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `
+  });
+}
+
+function makeVignetteRimTex() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  const rim = ctx.createRadialGradient(256, 256, 215, 256, 256, 256);
+  rim.addColorStop(0, 'rgba(0,0,0,0)');
+  rim.addColorStop(0.84, 'rgba(0,0,0,0.18)');
+  rim.addColorStop(1, 'rgba(255, 200, 125, 0.36)');
+  ctx.fillStyle = rim;
+  ctx.fillRect(0, 0, 512, 512);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
 export function createCircularWindow({
   radius = 0.96,
   wallThickness = 0.14,
-  initialMood = 'sunset'
+  initialMood = 'day'
 } = {}) {
   const group = new THREE.Group();
   group.name = 'CircularArchitecturalWindow';
 
-  const textureCache = {};
-  const getMoodTex = (key) => {
-    if (!textureCache[key]) {
-      textureCache[key] = renderOutdoorSceneTexture(key);
+  const layerCache = {};
+  const getMoodLayers = (key) => {
+    if (!layerCache[key]) {
+      layerCache[key] = renderOutdoorSceneLayers(key);
     }
-    return textureCache[key];
+    return layerCache[key];
   };
 
   let currentMoodKey = initialMood;
-  const mood = CIRCULAR_WINDOW_MOODS[currentMoodKey] || CIRCULAR_WINDOW_MOODS.sunset;
+  const mood = CIRCULAR_WINDOW_MOODS[currentMoodKey] || CIRCULAR_WINDOW_MOODS.day;
+  let activeLayers = getMoodLayers(currentMoodKey);
 
-  // 1. Outdoor circular landscape viewport (recessed slightly inside the wall barrel)
-  const sceneMat = new THREE.MeshBasicMaterial({
-    map: getMoodTex(currentMoodKey),
-    side: THREE.FrontSide
+  // 1. Multi-layer Parallax + Wind-Animated Outdoor Scene (fixed circular geometry, GPU UV offsets & wind shader)
+  const discGeo = new THREE.CircleGeometry(radius - 0.015, 64);
+
+  const skyMat = new THREE.MeshBasicMaterial({ map: activeLayers.sky });
+  const cloudsMat = new THREE.MeshBasicMaterial({ map: activeLayers.clouds, transparent: true, depthWrite: false });
+  const mountainsMat = new THREE.MeshBasicMaterial({ map: activeLayers.mountains, transparent: true, depthWrite: false });
+  const mistMat = new THREE.MeshBasicMaterial({ map: activeLayers.mist, transparent: true, depthWrite: false });
+  const forestMat = createWindLayerMaterial(activeLayers.forest, {
+    swayX: 0.0026,
+    swayY: 0.0008,
+    flutter: 0.0008,
+    speed: 0.95,
+    edgeAnchor: 0.25
   });
-  const sceneDisc = new THREE.Mesh(new THREE.CircleGeometry(radius - 0.015, 64), sceneMat);
-  sceneDisc.position.z = -0.095;
-  group.add(sceneDisc);
+  const foliageMat = createWindLayerMaterial(activeLayers.foliage, {
+    swayX: 0.0125,
+    swayY: 0.0048,
+    flutter: 0.0032,
+    speed: 1.35,
+    edgeAnchor: 1.0
+  });
+  const vignetteMat = new THREE.MeshBasicMaterial({ map: makeVignetteRimTex(), transparent: true, depthWrite: false });
+
+  const skyMesh = new THREE.Mesh(discGeo, skyMat);
+  skyMesh.position.z = -0.106;
+  const cloudsMesh = new THREE.Mesh(discGeo, cloudsMat);
+  cloudsMesh.position.z = -0.102;
+  const mountainsMesh = new THREE.Mesh(discGeo, mountainsMat);
+  mountainsMesh.position.z = -0.097;
+  const mistMesh = new THREE.Mesh(discGeo, mistMat);
+  mistMesh.position.z = -0.093;
+  const forestMesh = new THREE.Mesh(discGeo, forestMat);
+  forestMesh.position.z = -0.089;
+  const foliageMesh = new THREE.Mesh(discGeo, foliageMat);
+  foliageMesh.position.z = -0.085;
+  const vignetteMesh = new THREE.Mesh(discGeo, vignetteMat);
+  vignetteMesh.position.z = -0.081;
+
+  group.add(skyMesh, cloudsMesh, mountainsMesh, mistMesh, forestMesh, foliageMesh, vignetteMesh);
 
   // 2. Deep recessed cylindrical window jamb / barrel
   const barrelMat = new THREE.MeshStandardMaterial({
@@ -732,29 +889,105 @@ export function createCircularWindow({
   group.add(bounceLight);
 
   let ledMultiplier = 1.0;
+  const pointerTarget = { x: 0, y: 0 };
+  const smoothParallax = { x: 0, y: 0 };
+  const _winWorldPos = new THREE.Vector3();
+
+  // Parallax strengths matching CircularWindow.jsx proportions (sky < clouds < mountains < mist < forest < foliage)
+  const PARALLAX_STRENGTH = {
+    sky: 0.012,
+    clouds: 0.016,
+    mountains: 0.026,
+    mist: 0.032,
+    forest: 0.044,
+    foliage: 0.064
+  };
+
+  let cloudDriftX = 0;
+  let mistDriftX = 0;
+
+  function applyParallaxOffsets() {
+    const px = smoothParallax.x;
+    const py = smoothParallax.y;
+    activeLayers.sky.offset.set(BASE_OFFSET + px * PARALLAX_STRENGTH.sky, BASE_OFFSET + py * PARALLAX_STRENGTH.sky);
+    activeLayers.clouds.offset.set(
+      THREE.MathUtils.clamp(BASE_OFFSET + px * PARALLAX_STRENGTH.clouds + cloudDriftX, 0.004, 0.156),
+      BASE_OFFSET + py * PARALLAX_STRENGTH.clouds
+    );
+    activeLayers.mountains.offset.set(BASE_OFFSET + px * PARALLAX_STRENGTH.mountains, BASE_OFFSET + py * PARALLAX_STRENGTH.mountains);
+    activeLayers.mist.offset.set(
+      THREE.MathUtils.clamp(BASE_OFFSET + px * PARALLAX_STRENGTH.mist + mistDriftX, 0.004, 0.156),
+      BASE_OFFSET + py * PARALLAX_STRENGTH.mist
+    );
+    forestMat.uniforms.uOffset.value.set(
+      BASE_OFFSET + px * PARALLAX_STRENGTH.forest,
+      BASE_OFFSET + py * PARALLAX_STRENGTH.forest
+    );
+    foliageMat.uniforms.uOffset.value.set(
+      BASE_OFFSET + px * PARALLAX_STRENGTH.foliage,
+      BASE_OFFSET + py * PARALLAX_STRENGTH.foliage
+    );
+  }
 
   return {
     group,
     ledMaterials: [ledMat],
+    setPointerNDC(x, y) {
+      pointerTarget.x = THREE.MathUtils.clamp(x, -1, 1);
+      pointerTarget.y = THREE.MathUtils.clamp(y, -1, 1);
+    },
     setMood(moodKey) {
       const m = CIRCULAR_WINDOW_MOODS[moodKey];
       if (!m) return;
       currentMoodKey = moodKey;
-      sceneMat.map = getMoodTex(moodKey);
-      sceneMat.needsUpdate = true;
+      activeLayers = getMoodLayers(moodKey);
+      skyMat.map = activeLayers.sky;
+      cloudsMat.map = activeLayers.clouds;
+      mountainsMat.map = activeLayers.mountains;
+      mistMat.map = activeLayers.mist;
+      forestMat.uniforms.uMap.value = activeLayers.forest;
+      foliageMat.uniforms.uMap.value = activeLayers.foliage;
+      skyMat.needsUpdate = true;
+      cloudsMat.needsUpdate = true;
+      mountainsMat.needsUpdate = true;
+      mistMat.needsUpdate = true;
       ledMat.color.setHex(m.ledCore);
       ledMat.emissive.setHex(m.ledColor);
       bounceLight.color.setHex(m.ledColor);
+      applyParallaxOffsets();
     },
     setLedIntensity(multiplier) {
       ledMultiplier = multiplier;
       ledMat.emissiveIntensity = 2.2 * multiplier;
       bounceLight.intensity = 0.9 * multiplier;
     },
-    update(elapsed) {
+    update(elapsed, delta = 0.016, camera = null) {
+      const dt = Math.min(delta, 0.05);
       const breath = 0.92 + 0.08 * Math.sin(elapsed * 1.4);
       ledMat.emissiveIntensity = 2.2 * ledMultiplier * breath;
       bounceLight.intensity = 0.9 * ledMultiplier * breath;
+
+      // Breeze / wind animations: drifting clouds, drifting valley mist, swaying forest & foliage
+      cloudDriftX = Math.sin(elapsed * 0.24) * 0.028;
+      mistDriftX = Math.sin(elapsed * 0.34 + 1.4) * 0.024;
+      forestMat.uniforms.uTime.value = elapsed;
+      foliageMat.uniforms.uTime.value = elapsed;
+
+      // Combine spring-damped pointer parallax with 3D camera viewing angle
+      let camX = 0;
+      let camY = 0;
+      if (camera) {
+        group.getWorldPosition(_winWorldPos);
+        camX = THREE.MathUtils.clamp((camera.position.z - _winWorldPos.z) / 3.8, -0.75, 0.75);
+        camY = THREE.MathUtils.clamp((camera.position.y - _winWorldPos.y) / 2.2, -0.55, 0.55);
+      }
+
+      const targetX = THREE.MathUtils.clamp(pointerTarget.x * 0.6 + camX * 0.65, -1, 1);
+      const targetY = THREE.MathUtils.clamp(pointerTarget.y * 0.6 + camY * 0.65, -1, 1);
+
+      smoothParallax.x = THREE.MathUtils.damp(smoothParallax.x, targetX, 6.5, dt);
+      smoothParallax.y = THREE.MathUtils.damp(smoothParallax.y, targetY, 6.5, dt);
+      applyParallaxOffsets();
     }
   };
 }

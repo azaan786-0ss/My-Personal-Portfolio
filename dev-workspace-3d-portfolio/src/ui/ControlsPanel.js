@@ -222,8 +222,7 @@ export function mountControlsPanel(root, callbacks) {
       if (callbacks.onShowCompanion) callbacks.onShowCompanion(v);
     }),
     createToggle('PC Tower & Ultrawide', true, callbacks.onPCPower),
-    createToggle('Architect Desk Lamp', true, callbacks.onDeskLamp),
-    createToggle('Skill Display Wall', true, callbacks.onSkillWallPower)
+    createToggle('Architect Desk Lamp', true, callbacks.onDeskLamp)
   );
 
   panel.append(modeSection, camSection, moodSection, sliderSection, charSection, companionSection, toggleSection);

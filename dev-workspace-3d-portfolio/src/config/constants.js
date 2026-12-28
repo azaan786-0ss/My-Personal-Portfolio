@@ -65,18 +65,6 @@ export const CAMERA_PRESETS = {
 };
 
 export const LIGHTING_MOODS = {
-  golden: {
-    label: 'Golden',
-    background: 0x101114,
-    sunColor: 0xffc88a,
-    sunIntensity: 3.2,
-    hemiSky: 0xffe4c4,
-    hemiGround: 0x26211e,
-    hemiIntensity: 0.62,
-    fillIntensity: 0.45,
-    beamOpacity: 0.14,
-    exposure: 1.08
-  },
   day: {
     label: 'Daylight',
     background: 0x181c22,

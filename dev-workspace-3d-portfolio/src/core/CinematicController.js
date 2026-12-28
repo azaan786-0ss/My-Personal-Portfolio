@@ -292,7 +292,9 @@ export class CinematicController {
     if (this._isMobile()) {
       this.overlays.showMobileSkillsSheet(true);
     } else {
-      this.overlays.showSkillInspector(true, this.skillWall.getActiveCategory(), null);
+      if (this.skillWall) {
+        this.overlays.showSkillInspector(true, this.skillWall.getActiveCategory(), null);
+      }
     }
 
     // Reveal the minimal continuation invitation calmly after pause settles
@@ -366,7 +368,7 @@ export class CinematicController {
     this.camera.updateProjectionMatrix();
     this.sceneManager.setDepthOfField(2.2, 0.0);
     this.hardware.setPortalOpacity(0);
-    this.skillWall.setRevealProgress(1);
+    if (this.skillWall) this.skillWall.setRevealProgress(1);
     if (this.character) this.character.releaseFromCinematic();
     if (this.companion) this.companion.setCinematicHidden(false);
     if (this.furniture?.chairRoot) this.furniture.chairRoot.visible = true;
@@ -561,7 +563,7 @@ export class CinematicController {
 
     // 4. Progressive Skill Wall Architectural Reveal
     const skillReveal = smoothstep(0.73, 0.85, p);
-    this.skillWall.setRevealProgress(skillReveal);
+    if (this.skillWall) this.skillWall.setRevealProgress(skillReveal);
 
     // 5. Update Scroll Progress HUD Label
     let chapterLabel = 'Act I · The Studio';

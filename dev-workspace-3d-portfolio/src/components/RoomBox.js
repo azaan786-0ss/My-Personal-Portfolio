@@ -28,19 +28,19 @@ export function createRoomBox() {
 
   // 2. Individual Wall Materials (Back Wall, Right Wall, Left Wall) & Ceiling
   const backWallMat = new THREE.MeshStandardMaterial({
-    map: createWallTexture('#333438'),
+    map: createWallTexture('#525b53'),
     roughness: 0.9,
     metalness: 0.02
   });
 
   const rightWallMat = new THREE.MeshStandardMaterial({
-    map: createWallTexture('#333438'),
+    map: createWallTexture('#343a3b'),
     roughness: 0.9,
     metalness: 0.02
   });
 
   const leftWallMat = new THREE.MeshStandardMaterial({
-    map: createWallTexture('#A3AB9D'), // Pale Moss
+    map: createWallTexture('#d2cbbf'),
     roughness: 0.9,
     metalness: 0.02
   });
@@ -128,7 +128,7 @@ export function createRoomBox() {
   const circularWindow = createCircularWindow({
     radius: winRadius,
     wallThickness,
-    initialMood: 'sunset'
+    initialMood: 'day'
   });
   circularWindow.group.rotation.y = Math.PI / 2;
   circularWindow.group.position.set(ROOM.leftWallX, winCenterY, winCenterZ);

@@ -7,10 +7,10 @@ export class LightingManager {
     this.renderer = renderer;
     this.ledMaterials = ledMaterials;
     this.ledStrength = 1.0;
-    this.currentMood = 'golden';
+    this.currentMood = 'day';
 
     this._setupLights();
-    this.setMood('golden');
+    this.setMood('day');
   }
 
   _setupLights() {

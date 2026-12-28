@@ -8,7 +8,6 @@ import { createRoomBox } from './components/RoomBox.js';
 import { createMainFurniture } from './components/MainFurniture.js';
 import { createDesktopHardware } from './components/DesktopHardware.js';
 import { createWallFeatures } from './components/WallFeatures.js';
-import { createSkillDisplayWall } from './components/SkillDisplayWall.js';
 import { createPlantsAndAccents } from './components/PlantsAndAccents.js';
 // Old procedural developer character commented out:
 // import { createDeveloperCharacter } from './components/DeveloperCharacter.js';
@@ -32,7 +31,7 @@ function bootstrap() {
   const furniture = createMainFurniture();
   const hardware = createDesktopHardware(sceneManager.renderer.capabilities.getMaxAnisotropy());
   const wallFeatures = createWallFeatures();
-  const skillWall = createSkillDisplayWall();
+  const skillWall = null;
   const plants = createPlantsAndAccents();
   // Old procedural developer character commented out:
   // const character = createDeveloperCharacter(sceneManager.scene, () => furniture.getChairYaw());
@@ -54,7 +53,6 @@ function bootstrap() {
     furniture.group,
     hardware.group,
     wallFeatures.group,
-    skillWall.group,
     plants.group,
     // character.root, // Old procedural developer character commented out
     companion.root
@@ -63,8 +61,7 @@ function bootstrap() {
   const allLedMaterials = [
     ...roomBox.ledMaterials,
     ...furniture.ledMaterials,
-    ...wallFeatures.ledMaterials,
-    ...skillWall.ledMaterials
+    ...wallFeatures.ledMaterials
   ];
 
   const lighting = new LightingManager(sceneManager.scene, sceneManager.renderer, allLedMaterials);
@@ -83,7 +80,7 @@ function bootstrap() {
       cinematic.resumeJourney();
     },
     onSelectSkillCategory: (idx) => {
-      skillWall.setActiveCategory(idx);
+      skillWall?.setActiveCategory(idx);
     }
   });
 
@@ -154,8 +151,8 @@ function bootstrap() {
     },
     onMoodSelect: (mood) => {
       lighting.setMood(mood);
-      const windowMoodMap = { golden: 'sunset', day: 'day', night: 'night' };
-      roomBox.circularWindow?.setMood(windowMoodMap[mood] || 'sunset');
+      const windowMoodMap = { day: 'day', night: 'night' };
+      roomBox.circularWindow?.setMood(windowMoodMap[mood] || 'day');
     },
     onLedStrength: (val) => {
       lighting.setLedIntensity(val);
@@ -186,8 +183,7 @@ function bootstrap() {
       furniture.setPCPower(isOn);
       hardware.setDisplayPower(isOn);
     },
-    onDeskLamp: (isOn) => hardware.setDeskLamp(isOn),
-    onSkillWallPower: (isOn) => skillWall.setPower(isOn)
+    onDeskLamp: (isOn) => hardware.setDeskLamp(isOn)
   });
 
   cinematic.enterCinematic(true);
@@ -220,21 +216,20 @@ function bootstrap() {
 
     updatePointerNDC(e);
     companion.setPointerNDC(pointer.x, pointer.y);
+    roomBox.circularWindow?.setPointerNDC(pointer.x, pointer.y);
     raycaster.setFromCamera(pointer, sceneManager.camera);
 
     // 1. Ultrawide monitor clickable cursor (no hover pill or glow effect)
     if (canInteractWithMonitors()) {
       const ultrawideHits = raycaster.intersectObjects(hardware.ultrawideHitMeshes, false);
       if (ultrawideHits.length > 0) {
-        skillWall.clearHover();
         domEl.style.cursor = 'pointer';
         return;
       }
     }
 
-    // 2. Skill Display Wall hover
-    if (!cinematic.isSkillWallInteractive()) {
-      skillWall.clearHover();
+    // 2. Skill Display Wall hover (disabled when skill board removed)
+    if (!skillWall || !cinematic.isSkillWallInteractive()) {
       domEl.style.cursor = 'default';
       return;
     }
@@ -262,6 +257,7 @@ function bootstrap() {
 
     updatePointerNDC(e);
     companion.setPointerNDC(pointer.x, pointer.y);
+    roomBox.circularWindow?.setPointerNDC(pointer.x, pointer.y);
     raycaster.setFromCamera(pointer, sceneManager.camera);
 
     // 0. Click on the ultrawide monitor -> smoothly glide into website (Act II) or open overlay (Free Orbit)
@@ -277,8 +273,8 @@ function bootstrap() {
       }
     }
 
-    // 1. Skill Display Wall clicks (active during Exhibition Pause & Free Orbit)
-    if (cinematic.isSkillWallInteractive()) {
+    // 1. Skill Display Wall clicks (disabled when skill board removed)
+    if (skillWall && cinematic.isSkillWallInteractive()) {
       const skillHits = raycaster.intersectObject(skillWall.displayMesh, false);
       if (skillHits.length > 0 && skillHits[0].uv) {
         const res = skillWall.handleClickUV(skillHits[0].uv);
@@ -341,7 +337,7 @@ function bootstrap() {
     cameraController.update(delta);
     furniture.update(delta, pcPowerOn);
     lighting.update(elapsed);
-    roomBox.circularWindow?.update(elapsed);
+    roomBox.circularWindow?.update(elapsed, delta, sceneManager.camera);
     // Old procedural developer character commented out:
     // character.update(delta, elapsed, (isSeated) => {
     //   controlsUI.setSitButtonState(isSeated);
