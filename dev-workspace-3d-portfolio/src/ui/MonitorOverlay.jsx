@@ -94,7 +94,14 @@ export function mountMonitorOverlay({ onOpenChange } = {}) {
     document.body.appendChild(host);
   }
 
-  const root = createRoot(host);
+  let mountEl = document.getElementById('monitor-modal-mount');
+  if (!mountEl) {
+    mountEl = document.createElement('div');
+    mountEl.id = 'monitor-modal-mount';
+    host.appendChild(mountEl);
+  }
+
+  const root = createRoot(mountEl);
   let openState = false;
   let signalCounter = 0;
 

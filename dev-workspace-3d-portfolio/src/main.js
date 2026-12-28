@@ -16,6 +16,7 @@ import { createStylizedCharacter } from './components/StylizedCharacter.js';
 import { mountControlsPanel } from './ui/ControlsPanel.js';
 import { mountCinematicOverlays } from './ui/CinematicOverlays.js';
 import { mountMonitorOverlay } from './ui/MonitorOverlay.jsx';
+import { mountAct2MonitorScreen } from './ui/Act2MonitorScreen.jsx';
 
 function bootstrap() {
   const container = document.getElementById('canvas-container');
@@ -84,8 +85,18 @@ function bootstrap() {
     }
   });
 
+  // Mount Full-Screen Interactive macOS Website Overlay for Act II
+  let cinematic = null;
+  const act2MonitorScreen = mountAct2MonitorScreen({
+    onBackToStudio: () => cinematic?.exitMonitorWebsite(false),
+    onContinueToSkills: () => cinematic?.exitMonitorWebsite(true),
+    onEnterNow: () => cinematic?.triggerMonitorEntryNow()
+  });
+  overlays.updateMonitorScreen = (alpha, interactive) => act2MonitorScreen.setVisibility(alpha, interactive);
+  overlays.updateMonitorEntryCue = (visible, progress) => act2MonitorScreen.setEntryCue(visible, progress);
+
   // Mount 3-Act Cinematic Controller (starts in Cinematic Mode)
-  const cinematic = new CinematicController({
+  cinematic = new CinematicController({
     sceneManager,
     character,
     companion,
@@ -248,11 +259,15 @@ function bootstrap() {
     companion.setPointerNDC(pointer.x, pointer.y);
     raycaster.setFromCamera(pointer, sceneManager.camera);
 
-    // 0. Click on the ultrawide monitor -> open interactive React macOS Portfolio overlay
+    // 0. Click on the ultrawide monitor -> smoothly glide into website (Act II) or open overlay (Free Orbit)
     if (canInteractWithMonitors()) {
       const monitorHits = raycaster.intersectObjects(hardware.ultrawideHitMeshes, false);
       if (monitorHits.length > 0) {
-        monitorOverlay.open();
+        if (cinematic.active && cinematic.currentProgress >= 0.48 && cinematic.currentProgress <= 0.74) {
+          cinematic.triggerMonitorEntryNow();
+        } else {
+          monitorOverlay.open();
+        }
         return;
       }
     }

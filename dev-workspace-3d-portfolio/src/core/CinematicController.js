@@ -6,6 +6,15 @@ function smoothstep(edge0, edge1, x) {
   return t * t * (3 - 2 * t);
 }
 
+function easeInOutCubic(t) {
+  const x = THREE.MathUtils.clamp(t, 0, 1);
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+}
+
+const MONITOR_WAIT_DURATION = 2.0;  // 2s pause while centered on the 3D monitor
+const MONITOR_GLIDE_DURATION = 1.5; // Slow cinematic 1.5s glide into the website
+const MONITOR_EXIT_DURATION = 0.45;
+
 export class CinematicController {
   constructor({ sceneManager, character, companion, hardware, skillWall, furniture, overlays }) {
     this.sceneManager = sceneManager;
@@ -30,6 +39,18 @@ export class CinematicController {
     this.continueScrollAccum = 0;
     this.continueTriggered = false;
 
+    // Act II Automatic Monitor Entry Shot (2s hold -> 1.5s slow glide -> full-screen website)
+    this.monitorEntryState = 'idle'; // 'idle' | 'waiting' | 'gliding' | 'inside' | 'exiting' | 'dismissed'
+    this.monitorWaitEnteredAt = 0;
+    this.monitorWaitElapsed = 0;
+    this.monitorGlideElapsed = 0;
+    this.monitorExitElapsed = 0;
+    this.monitorExitToSkills = false;
+    this.monitorEntryAlpha = 0;
+    this.glideStartPos = new THREE.Vector3();
+    this.glideStartLook = new THREE.Vector3();
+    this.glideStartFov = 37.5;
+
     this._buildCurves();
     this._bindScrollInputs();
     this._onResize = () => this._buildCurves();
@@ -53,15 +74,15 @@ export class CinematicController {
     const fitZ = this._getMonitorFitZ();
     const sweepZ = Math.min(-0.52, fitZ + 0.18);
 
-    // Act 1 (0 -> 0.44) & Act 2 (0.44 -> 0.64): Rear Establishing -> Over-Shoulder -> Full Monitor Fit (no entry inside)
+    // Act 1 (0 -> 0.44) & Act 2 (0.44 -> 0.64): Rear Establishing -> Centered Full Monitor View (2s hold before glide)
     this.act12PosCurve = new THREE.CatmullRomCurve3(
       [
         new THREE.Vector3(0.0, 1.82, 1.62),         // Wide symmetrical rear view above desk
         new THREE.Vector3(0.0, 1.48, 0.62),         // Lowering smoothly to eye level while dollying in
         new THREE.Vector3(-0.34, 1.32, -0.34),      // Subtle diagonal shift behind left shoulder (Act 1 end)
         new THREE.Vector3(-0.42, 1.24, sweepZ),     // Gentle three-quarter left sweep facing the monitor
-        new THREE.Vector3(-0.16, 1.21, fitZ + 0.1), // Gliding horizontally to center of display
-        new THREE.Vector3(0.0, 1.2, fitZ)           // Squarely frames the full monitor cleanly inside viewport
+        new THREE.Vector3(-0.14, 1.21, fitZ + 0.08), // Gliding horizontally to center of display
+        new THREE.Vector3(0.0, 1.2, fitZ)           // Exact centered monitor framing for the 2s pause
       ],
       false,
       'centripetal'
@@ -150,7 +171,61 @@ export class CinematicController {
     window.addEventListener('keydown', this._onKeyDown);
   }
 
+  isInsideMonitorWebsite() {
+    return this.monitorEntryState === 'inside' || this.monitorEntryState === 'gliding' || this.monitorEntryState === 'exiting';
+  }
+
+  triggerMonitorEntryNow() {
+    if (!this.active) return;
+    if (this.monitorEntryState === 'gliding' || this.monitorEntryState === 'inside') return;
+    this.targetProgress = Math.max(TIMELINE.MONITOR_ENTRY_END, Math.min(0.68, this.currentProgress));
+    this.glideStartPos.copy(this.camera.position);
+    this.glideStartLook.set(0.0, 1.2, -2.12);
+    this.glideStartFov = this.camera.fov;
+    this.monitorEntryState = 'gliding';
+    this.monitorGlideElapsed = 0;
+    if (this.overlays.updateMonitorEntryCue) this.overlays.updateMonitorEntryCue(false, 0);
+  }
+
+  exitMonitorWebsite(continueToSkills = false) {
+    if (this.monitorEntryState !== 'inside' && this.monitorEntryState !== 'gliding') return;
+    this.monitorEntryState = 'exiting';
+    this.monitorExitElapsed = 0;
+    this.monitorExitToSkills = Boolean(continueToSkills);
+  }
+
+  _resetMonitorEntryState() {
+    this.monitorEntryState = 'idle';
+    this.monitorWaitElapsed = 0;
+    this.monitorGlideElapsed = 0;
+    this.monitorExitElapsed = 0;
+    this.monitorEntryAlpha = 0;
+    if (this.overlays.updateMonitorScreen) this.overlays.updateMonitorScreen(0, false);
+    if (this.overlays.updateMonitorEntryCue) this.overlays.updateMonitorEntryCue(false, 0);
+  }
+
   _handleScrollDelta(deltaY) {
+    // Once inside the full-screen website (or gliding into/out of it), lock 3D timeline scrolling
+    if (
+      this.monitorEntryState === 'inside' ||
+      this.monitorEntryState === 'gliding' ||
+      this.monitorEntryState === 'exiting'
+    ) {
+      return;
+    }
+
+    // Ignore downward scroll inertia while waiting on the centered monitor so trackpad momentum never cancels entry.
+    // A deliberate upward scroll after 450ms smoothly backs out toward Act I.
+    if (this.monitorEntryState === 'waiting') {
+      if (deltaY < -35 && performance.now() - this.monitorWaitEnteredAt > 450) {
+        this.monitorWaitElapsed = 0;
+        this.monitorEntryState = 'idle';
+        if (this.overlays.updateMonitorEntryCue) this.overlays.updateMonitorEntryCue(false, 0);
+        this.targetProgress = Math.max(0, TIMELINE.MONITOR_ENTRY_END - 0.06);
+      }
+      return;
+    }
+
     // When Skill Wall interactive pause is active, lock the timeline and prevent scroll conflicts
     if (
       this.skillWallState === CINEMATIC_STATES.SKILL_WALL_INTERACTIVE_PAUSE ||
@@ -177,6 +252,20 @@ export class CinematicController {
     }
 
     const next = THREE.MathUtils.clamp(this.targetProgress + deltaY * 0.00032, 0, TIMELINE.END);
+
+    // Catch the user cleanly at dead-center on the monitor (just like the Skill Wall pause)
+    if (
+      this.monitorEntryState === 'idle' &&
+      this.targetProgress < TIMELINE.MONITOR_ENTRY_END &&
+      next >= TIMELINE.MONITOR_ENTRY_END
+    ) {
+      this.targetProgress = TIMELINE.MONITOR_ENTRY_END;
+      this.monitorEntryState = 'waiting';
+      this.monitorWaitEnteredAt = performance.now();
+      this.monitorWaitElapsed = 0;
+      if (this.overlays.updateMonitorEntryCue) this.overlays.updateMonitorEntryCue(true, 0);
+      return;
+    }
 
     // Detect crossing into the Skill Wall interactive exhibition pause point
     if (
@@ -266,6 +355,7 @@ export class CinematicController {
     this.overlays.showContinueInvitation(false);
     this.overlays.showSkillInspector(false);
     this.overlays.showMobileSkillsSheet(false);
+    this._resetMonitorEntryState();
   }
 
   exitToFreeOrbit() {
@@ -283,6 +373,7 @@ export class CinematicController {
 
     this.overlays.setCinematicMode(false);
     this.overlays.updateHeroReveal(0);
+    this._resetMonitorEntryState();
     this.overlays.showContinueInvitation(false);
     this.overlays.showSkillInspector(false);
     this.overlays.showMobileSkillsSheet(false);
@@ -291,9 +382,90 @@ export class CinematicController {
   update(delta) {
     if (!this.active) return;
 
-    const damp = 1 - Math.exp(-5.2 * delta);
+    const dt = Math.min(delta, 0.05);
+
+    // Handle active Act II Monitor Entry / Hold / Exit transition before normal scroll update
+    if (this.monitorEntryState === 'gliding') {
+      this.monitorGlideElapsed += dt;
+      const rawT = THREE.MathUtils.clamp(this.monitorGlideElapsed / MONITOR_GLIDE_DURATION, 0, 1);
+      const eased = easeInOutCubic(rawT);
+
+      const endZ = this.glideStartPos.z - 0.56;
+      this.camera.position.set(
+        THREE.MathUtils.lerp(this.glideStartPos.x, 0.0, eased),
+        THREE.MathUtils.lerp(this.glideStartPos.y, 1.2, eased),
+        THREE.MathUtils.lerp(this.glideStartPos.z, endZ, eased)
+      );
+      this.camera.lookAt(0.0, 1.2, -2.12);
+      const nextFov = THREE.MathUtils.lerp(this.glideStartFov, 33.0, eased);
+      if (Math.abs(this.camera.fov - nextFov) > 0.02) {
+        this.camera.fov = nextFov;
+        this.camera.updateProjectionMatrix();
+      }
+      this.sceneManager.setDepthOfField(1.0, 0.0);
+
+      const screenAlpha = smoothstep(0.32, 0.94, eased);
+      this.monitorEntryAlpha = screenAlpha;
+      if (this.overlays.updateMonitorScreen) {
+        this.overlays.updateMonitorScreen(screenAlpha, rawT >= 1);
+      }
+      if (this.overlays.updateMonitorEntryCue) this.overlays.updateMonitorEntryCue(false, 0);
+      this.overlays.updateScrollProgress(this.currentProgress, 'Act II · Entering Portfolio');
+
+      if (rawT >= 1) {
+        this.monitorEntryState = 'inside';
+        this.overlays.updateScrollProgress(this.currentProgress, 'Act II · Interactive Portfolio');
+      }
+      return;
+    }
+
+    if (this.monitorEntryState === 'inside') {
+      if (this.overlays.updateMonitorScreen) this.overlays.updateMonitorScreen(1, true);
+      return;
+    }
+
+    if (this.monitorEntryState === 'exiting') {
+      this.monitorExitElapsed += dt;
+      const rawT = THREE.MathUtils.clamp(this.monitorExitElapsed / MONITOR_EXIT_DURATION, 0, 1);
+      const eased = easeInOutCubic(rawT);
+      const fitZ = this._getMonitorFitZ();
+
+      this.camera.position.set(0.0, 1.2, THREE.MathUtils.lerp(fitZ - 0.56, fitZ, eased));
+      this.camera.lookAt(0.0, 1.2, -2.12);
+      const nextFov = THREE.MathUtils.lerp(33.0, 37.5, eased);
+      if (Math.abs(this.camera.fov - nextFov) > 0.02) {
+        this.camera.fov = nextFov;
+        this.camera.updateProjectionMatrix();
+      }
+
+      const screenAlpha = 1 - eased;
+      this.monitorEntryAlpha = screenAlpha;
+      if (this.overlays.updateMonitorScreen) this.overlays.updateMonitorScreen(screenAlpha, false);
+
+      if (rawT >= 1) {
+        this.monitorEntryState = 'dismissed';
+        this.monitorEntryAlpha = 0;
+        if (this.monitorExitToSkills) {
+          this.monitorExitToSkills = false;
+          this.currentProgress = TIMELINE.HERO_HOLD_END;
+          this.targetProgress = TIMELINE.SKILL_WALL_PAUSE_PROGRESS;
+        }
+      }
+      return;
+    }
+
+    const damp = 1 - Math.exp(-5.2 * dt);
     this.currentProgress = THREE.MathUtils.lerp(this.currentProgress, this.targetProgress, damp);
     const p = this.currentProgress;
+
+    // Reset monitor auto-entry if user scrolls away from the monitor view
+    if (p < 0.54 || p > 0.74) {
+      if (this.monitorEntryState !== 'idle') {
+        this.monitorEntryState = 'idle';
+        this.monitorWaitElapsed = 0;
+        if (this.overlays.updateMonitorEntryCue) this.overlays.updateMonitorEntryCue(false, 0);
+      }
+    }
 
     // 1. Camera Path, Lens & Depth of Field
     const pos = new THREE.Vector3();
@@ -336,9 +508,32 @@ export class CinematicController {
     }
     this.sceneManager.setDepthOfField(dofFocus, dofAperture);
 
-    // 2. Keep the real 3D monitor screen cleanly visible (no portal fade or full-screen text overlay)
+    // 2. Act II Monitor Pause (2.0s) -> Automatic Slow Cinematic Glide (1.5s) -> Full-Screen Website
     this.hardware.setPortalOpacity(0);
     this.overlays.updateHeroReveal(0, p);
+
+    const inMonitorZone = p >= 0.60 && p <= 0.72;
+    const settledAtTarget = Math.abs(this.targetProgress - p) < 0.018;
+
+    if (this.monitorEntryState === 'waiting') {
+      // Only begin counting the 2.0s hold once the camera actually settles squarely on the monitor
+      if (settledAtTarget && p >= 0.60 && !this.interactionLocked) {
+        this.monitorWaitElapsed += dt;
+        const cueProgress = Math.min(1, this.monitorWaitElapsed / MONITOR_WAIT_DURATION);
+        if (this.overlays.updateMonitorEntryCue) this.overlays.updateMonitorEntryCue(true, cueProgress);
+        if (this.monitorWaitElapsed >= MONITOR_WAIT_DURATION) {
+          this.triggerMonitorEntryNow();
+        }
+      } else {
+        if (this.overlays.updateMonitorEntryCue) this.overlays.updateMonitorEntryCue(true, 0);
+      }
+    } else if (inMonitorZone && settledAtTarget && this.monitorEntryState === 'idle' && !this.interactionLocked) {
+      // Also trigger cleanly if the user eases gently into the centered monitor zone without crossing 0.64
+      this.monitorEntryState = 'waiting';
+      this.monitorWaitEnteredAt = performance.now();
+      this.monitorWaitElapsed = 0;
+      if (this.overlays.updateMonitorEntryCue) this.overlays.updateMonitorEntryCue(true, 0);
+    }
 
     // Hide the seated character and chair backrest while the camera sits directly behind the chair during the monitor view
     const hideForMonitorView = p >= 0.48 && p <= 0.74;

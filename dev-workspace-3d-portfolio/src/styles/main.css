@@ -476,7 +476,7 @@ body {
   text-transform: uppercase;
   cursor: pointer;
   backdrop-filter: blur(12px);
-  transition: border-color 0.2s ease;
+  transition: border-color 0.2s ease, top 0.25s ease;
 }
 
 .hud-toggle-btn:hover {
@@ -499,7 +499,17 @@ body {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  transition: opacity 0.22s ease, transform 0.22s ease;
+  transition: opacity 0.22s ease, transform 0.22s ease, top 0.25s ease;
+}
+
+/* Nudge Controls below the full-screen macOS menu bar during Act II */
+body.act2-monitor-active .hud-toggle-btn {
+  top: 34px;
+}
+
+body.act2-monitor-active .hud-panel {
+  top: 76px;
+  max-height: calc(100vh - 94px);
 }
 
 .hud-section {
