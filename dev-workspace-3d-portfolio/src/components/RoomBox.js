@@ -26,15 +26,9 @@ export function createRoomBox() {
   floor.receiveShadow = true;
   group.add(floor);
 
-  // 2. Individual Wall Materials (Back Wall, Right Wall, Left Wall) & Ceiling
+  // 2. Individual Wall Materials (Back Wall, Left Wall) & Ceiling
   const backWallMat = new THREE.MeshStandardMaterial({
     map: createWallTexture('#525b53'),
-    roughness: 0.9,
-    metalness: 0.02
-  });
-
-  const rightWallMat = new THREE.MeshStandardMaterial({
-    map: createWallTexture('#343a3b'),
     roughness: 0.9,
     metalness: 0.02
   });
@@ -49,12 +43,6 @@ export function createRoomBox() {
   backWall.position.set(0, ROOM.height / 2, ROOM.backWallZ);
   backWall.receiveShadow = true;
   group.add(backWall);
-
-  const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.depth, ROOM.height), rightWallMat);
-  rightWall.rotation.y = -Math.PI / 2;
-  rightWall.position.set(ROOM.rightWallX, ROOM.height / 2, 0);
-  rightWall.receiveShadow = true;
-  group.add(rightWall);
 
   const ceiling = new THREE.Mesh(
     new THREE.PlaneGeometry(ROOM.width, ROOM.depth),
@@ -149,7 +137,6 @@ export function createRoomBox() {
 
   const wallMaterials = {
     back: backWallMat,
-    right: rightWallMat,
     left: leftWallMat
   };
 
