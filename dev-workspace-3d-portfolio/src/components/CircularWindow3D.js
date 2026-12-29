@@ -21,8 +21,8 @@ export const CIRCULAR_WINDOW_MOODS = {
     mountainSpillColor: '#d9f0ff',
     mountainSpillOpacity: 0.38,
     foliageBrightness: 1.12,
-    ledColor: 0xffd28a,
-    ledCore: 0xfffdf5
+    ledColor: 0xeee5d5,
+    ledCore: 0xfaf7f2
   },
   dawn: {
     label: 'Misty Dawn',
@@ -113,8 +113,8 @@ export const CIRCULAR_WINDOW_MOODS = {
     mountainSpillColor: '#8ab8f0',
     mountainSpillOpacity: 0.26,
     foliageBrightness: 0.46,
-    ledColor: 0xff9c38,
-    ledCore: 0xffefd6
+    ledColor: 0xe6dcc8,
+    ledCore: 0xf7f2e8
   }
 };
 
@@ -876,15 +876,15 @@ export function createCircularWindow({
   const ledMat = new THREE.MeshStandardMaterial({
     color: mood.ledCore,
     emissive: mood.ledColor,
-    emissiveIntensity: 2.2,
+    emissiveIntensity: currentMoodKey === 'night' ? 1.15 : 0.0,
     roughness: 0.25
   });
   const ledRing = new THREE.Mesh(new THREE.TorusGeometry(radius - 0.018, 0.014, 16, 72), ledMat);
   ledRing.position.z = -0.072;
   group.add(ledRing);
 
-  // 5. Soft warm LED bounce light spilling onto the recessed barrel & Pale Moss wall
-  const bounceLight = new THREE.PointLight(mood.ledColor, 0.9, 3.2, 2);
+  // 5. Soft warm-white LED bounce light spilling onto the recessed barrel & wall (night only)
+  const bounceLight = new THREE.PointLight(mood.ledColor, currentMoodKey === 'night' ? 0.55 : 0.0, 3.2, 2);
   bounceLight.position.set(0, 0, 0.24);
   group.add(bounceLight);
 
@@ -954,18 +954,23 @@ export function createCircularWindow({
       ledMat.color.setHex(m.ledCore);
       ledMat.emissive.setHex(m.ledColor);
       bounceLight.color.setHex(m.ledColor);
+      const activeMult = currentMoodKey === 'night' ? ledMultiplier : 0.0;
+      ledMat.emissiveIntensity = 1.15 * activeMult;
+      bounceLight.intensity = 0.55 * activeMult;
       applyParallaxOffsets();
     },
     setLedIntensity(multiplier) {
       ledMultiplier = multiplier;
-      ledMat.emissiveIntensity = 2.2 * multiplier;
-      bounceLight.intensity = 0.9 * multiplier;
+      const activeMult = currentMoodKey === 'night' ? multiplier : 0.0;
+      ledMat.emissiveIntensity = 1.15 * activeMult;
+      bounceLight.intensity = 0.55 * activeMult;
     },
     update(elapsed, delta = 0.016, camera = null) {
       const dt = Math.min(delta, 0.05);
-      const breath = 0.92 + 0.08 * Math.sin(elapsed * 1.4);
-      ledMat.emissiveIntensity = 2.2 * ledMultiplier * breath;
-      bounceLight.intensity = 0.9 * ledMultiplier * breath;
+      const breath = 0.94 + 0.06 * Math.sin(elapsed * 1.4);
+      const activeMult = currentMoodKey === 'night' ? ledMultiplier : 0.0;
+      ledMat.emissiveIntensity = 1.15 * activeMult * breath;
+      bounceLight.intensity = 0.55 * activeMult * breath;
 
       // Breeze / wind animations: drifting clouds, drifting valley mist, swaying forest & foliage
       cloudDriftX = Math.sin(elapsed * 0.24) * 0.028;

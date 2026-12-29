@@ -1,0 +1,16 @@
+{
+  "name": "architectural-clock-wall",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Interactive 3D architectural wall clock & misty mountain triptych gallery with Three.js and cannon-es rigid-body physics.",
+  "main": "index.js",
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
+  },
+  "dependencies": {
+    "cannon-es": "^0.20.0",
+    "three": "^0.170.0"
+  }
+}

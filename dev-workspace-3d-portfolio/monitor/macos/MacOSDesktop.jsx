@@ -170,17 +170,17 @@ export default function MacOSDesktop({
   return (
     <div
       data-testid="macos-desktop"
-      className="relative flex-1 w-full h-full overflow-hidden select-none bg-[#07111E]"
+      className="relative flex-1 w-full h-full overflow-hidden select-none bg-[#DCE4E5]"
     >
-      {/* LAYER 0: Realistic macOS Coastal Twilight Wallpaper */}
+      {/* LAYER 0: Realistic macOS Daylight Coastal-Sage Wallpaper */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
         style={{
           background: [
-            "radial-gradient(62% 58% at 72% 56%, rgba(244, 184, 128, 0.52) 0%, rgba(204, 122, 74, 0.28) 38%, transparent 72%)",
-            "radial-gradient(60% 52% at 22% 18%, rgba(92, 170, 214, 0.30) 0%, transparent 66%)",
-            "linear-gradient(155deg, #07111E 0%, #10253F 34%, #194760 66%, #2B6274 86%, #0C1A2A 100%)",
+            "radial-gradient(62% 58% at 72% 44%, rgba(255, 250, 238, 0.76) 0%, rgba(242, 232, 214, 0.42) 38%, transparent 72%)",
+            "radial-gradient(60% 52% at 22% 16%, rgba(255, 255, 255, 0.48) 0%, transparent 66%)",
+            "linear-gradient(155deg, #9DBED8 0%, #BED4E4 28%, #DCE4E5 56%, #E8E3D9 82%, #C8D1C7 100%)",
           ].join(", "),
         }}
       >
@@ -191,16 +191,16 @@ export default function MacOSDesktop({
         >
           <defs>
             <linearGradient id="coastalRidge1" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#163E56" stopOpacity="0.72" />
-              <stop offset="100%" stopColor="#091A2C" stopOpacity="0.92" />
+              <stop offset="0%" stopColor="#94ADBA" stopOpacity="0.68" />
+              <stop offset="100%" stopColor="#748C98" stopOpacity="0.88" />
             </linearGradient>
             <linearGradient id="coastalRidge2" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#112E44" stopOpacity="0.86" />
-              <stop offset="100%" stopColor="#071422" stopOpacity="0.96" />
+              <stop offset="0%" stopColor="#6C8186" stopOpacity="0.84" />
+              <stop offset="100%" stopColor="#526568" stopOpacity="0.94" />
             </linearGradient>
             <linearGradient id="coastalRidge3" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0A1A2A" stopOpacity="0.95" />
-              <stop offset="100%" stopColor="#050B14" stopOpacity="0.99" />
+              <stop offset="0%" stopColor="#4A5956" stopOpacity="0.92" />
+              <stop offset="100%" stopColor="#34423E" stopOpacity="0.96" />
             </linearGradient>
           </defs>
           <path
@@ -319,24 +319,24 @@ export default function MacOSDesktop({
       {/* LAYER 2: Finder Window Workspace */}
       <div className="pointer-events-none absolute inset-0 z-20">{children}</div>
 
-      {/* LAYER 3A: Realistic macOS Top Menu Bar */}
+      {/* LAYER 3A: Realistic macOS Light Frosted Top Menu Bar */}
       <header
         data-testid="macos-menubar"
-        className="absolute inset-x-0 top-0 z-30 flex h-6 items-center justify-between gap-2 whitespace-nowrap border-b border-white/10 bg-[#0E131C]/72 px-2.5 text-[11px] text-white backdrop-blur-md"
+        className="absolute inset-x-0 top-0 z-30 flex h-6 items-center justify-between gap-2 whitespace-nowrap border-b border-black/10 bg-[#F8F9FB]/80 px-2.5 text-[11px] text-[#1D1D1F] backdrop-blur-md"
       >
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <svg
             viewBox="0 0 16 16"
             fill="currentColor"
             aria-hidden="true"
-            className="h-3 w-3 shrink-0 text-white"
+            className="h-3 w-3 shrink-0 text-[#1D1D1F]"
           >
             <path d="M10.4 2.1c.2-.8-.3-1.5-1.1-1.6-.7-.1-1.5.4-1.7 1.2-.2.7.3 1.4 1.1 1.5.7.1 1.5-.4 1.7-1.1ZM12.5 8.5c0-1.6 1.3-2.4 1.4-2.5-.8-1.1-2-1.3-2.4-1.3-1-.1-2 .6-2.5.6-.5 0-1.3-.6-2.2-.6-1.1 0-2.2.7-2.8 1.7-1.2 2-.3 5 .8 6.6.5.8 1.2 1.7 2.1 1.6.8 0 1.2-.5 2.2-.5 1 0 1.3.5 2.2.5.9 0 1.5-.8 2-1.6.6-.9.9-1.8.9-1.9-.1 0-1.7-.7-1.7-2.6Z" />
           </svg>
           <span className="font-semibold tracking-tight">Finder</span>
           <nav
             aria-label="macOS Finder menu"
-            className="hidden items-center gap-2.5 text-white/85 sm:flex"
+            className="hidden items-center gap-2.5 text-[#1D1D1F]/80 sm:flex"
           >
             <span>File</span>
             <span>Edit</span>
@@ -347,18 +347,18 @@ export default function MacOSDesktop({
           </nav>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 text-white/90">
+        <div className="flex shrink-0 items-center gap-2 text-[#1D1D1F]/85">
           {lastPressedKey ? (
-            <span className="rounded bg-[#0A84FF]/70 px-1.5 py-[1px] font-mono text-[10px] font-semibold text-white">
+            <span className="rounded bg-[#0A84FF]/85 px-1.5 py-[1px] font-mono text-[10px] font-semibold text-white">
               KEY: {lastPressedKey}
             </span>
           ) : (
-            <Keyboard aria-hidden="true" className="h-3 w-3 text-white/80" />
+            <Keyboard aria-hidden="true" className="h-3 w-3 text-[#1D1D1F]/70" />
           )}
-          <Wifi aria-hidden="true" className="h-3 w-3 text-white/90" />
+          <Wifi aria-hidden="true" className="h-3 w-3 text-[#1D1D1F]/85" />
           <Search
             aria-hidden="true"
-            className="hidden h-3 w-3 text-white/90 sm:block"
+            className="hidden h-3 w-3 text-[#1D1D1F]/85 sm:block"
           />
           <span className="font-medium tabular-nums sm:hidden">
             {clockText.compact}
@@ -374,7 +374,7 @@ export default function MacOSDesktop({
         data-testid="macos-dock"
         role="toolbar"
         aria-label="macOS Dock"
-        className="absolute bottom-1.5 left-1/2 z-30 flex max-w-[calc(100%-16px)] -translate-x-1/2 items-center gap-1.5 rounded-2xl border border-white/30 bg-white/20 px-2 py-1 shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:bottom-2 sm:gap-2 sm:px-2.5"
+        className="absolute bottom-1.5 left-1/2 z-30 flex max-w-[calc(100%-16px)] -translate-x-1/2 items-center gap-1.5 rounded-2xl border border-white/70 bg-white/50 px-2 py-1 shadow-[0_8px_24px_rgba(0,0,0,0.2)] backdrop-blur-xl sm:bottom-2 sm:gap-2 sm:px-2.5"
       >
         {/* Dock: Finder */}
         <button

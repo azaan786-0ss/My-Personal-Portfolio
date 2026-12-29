@@ -66,7 +66,7 @@ function bootstrap() {
 
   const lighting = new LightingManager(sceneManager.scene, sceneManager.renderer, allLedMaterials);
 
-  let pcPowerOn = true;
+  // Scene references & interaction state
   let controlsUI = null;
 
   // Mount Cinematic Overlays & Hero Reveal
@@ -130,7 +130,10 @@ function bootstrap() {
         controlsUI.setCinematicActive(false);
         cameraController.goTo('studio', false);
       } else {
-        cinematic.enterCinematic(true);
+        // Default is Daytime: keep indoor desk lamp OFF until Night mode or manual toggle
+  hardware.setDeskLamp(false);
+
+  cinematic.enterCinematic(true);
         controlsUI.setCinematicActive(true);
       }
     },
@@ -150,13 +153,18 @@ function bootstrap() {
       );
     },
     onMoodSelect: (mood) => {
+      const isNight = mood === 'night';
       lighting.setMood(mood);
       const windowMoodMap = { day: 'day', night: 'night' };
       roomBox.circularWindow?.setMood(windowMoodMap[mood] || 'day');
+      roomBox.clockWall?.setMood(mood);
+      hardware.setDeskLamp(isNight);
+      controlsUI.setDeskLampState(isNight);
     },
     onLedStrength: (val) => {
       lighting.setLedIntensity(val);
       roomBox.circularWindow?.setLedIntensity(val);
+      roomBox.clockWall?.setLedIntensity(val);
     },
     onChairSwivel: (deg) => furniture.setChairSwivel(deg),
     onCharacterTurn: (deg) => companion.setTurnDegrees(deg),
@@ -179,12 +187,13 @@ function bootstrap() {
     onCompanionPose: (pose) => companion.setPose(pose),
     onCompanionExpression: (expr) => companion.setExpression(expr),
     onPCPower: (isOn) => {
-      pcPowerOn = isOn;
-      furniture.setPCPower(isOn);
       hardware.setDisplayPower(isOn);
     },
     onDeskLamp: (isOn) => hardware.setDeskLamp(isOn)
   });
+
+  // Default is Daytime: keep indoor desk lamp OFF until Night mode or manual toggle
+  hardware.setDeskLamp(false);
 
   cinematic.enterCinematic(true);
   controlsUI.setCinematicActive(true);
@@ -335,9 +344,9 @@ function bootstrap() {
   sceneManager.registerUpdatable((delta, elapsed) => {
     cinematic.update(delta);
     cameraController.update(delta);
-    furniture.update(delta, pcPowerOn);
     lighting.update(elapsed);
     roomBox.circularWindow?.update(elapsed, delta, sceneManager.camera);
+    roomBox.clockWall?.update();
     // Old procedural developer character commented out:
     // character.update(delta, elapsed, (isSeated) => {
     //   controlsUI.setSitButtonState(isSeated);
@@ -356,6 +365,7 @@ function bootstrap() {
     act2MonitorScreen.dispose();
     monitorOverlay.dispose();
     sceneManager.dispose();
+    roomBox.clockWall?.dispose();
     if (container) container.innerHTML = '';
     if (uiRoot) uiRoot.innerHTML = '';
   };

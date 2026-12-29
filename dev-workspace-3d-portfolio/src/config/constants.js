@@ -47,11 +47,6 @@ export const CAMERA_PRESETS = {
     position: [1.15, 1.08, -0.05],
     target: [0.0, 0.72, -1.18]
   },
-  pc: {
-    label: 'PC Tower',
-    position: [0.32, 0.52, -0.78],
-    target: [0.98, 0.34, -1.95]
-  },
   wall: {
     label: 'Wall Decor',
     position: [0.15, 1.72, 0.45],

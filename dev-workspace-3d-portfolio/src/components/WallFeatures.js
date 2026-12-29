@@ -20,9 +20,9 @@ export function createWallFeatures() {
   shelfGroup.add(shelfBoard);
 
   const shelfLedMat = new THREE.MeshStandardMaterial({
-    color: 0xffd7a8,
-    emissive: 0xffa042,
-    emissiveIntensity: 1.8
+    color: 0xf7f2e8,
+    emissive: 0xefe2cb,
+    emissiveIntensity: 0.95
   });
   ledMaterials.push(shelfLedMat);
   const shelfLed = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.01, 0.012), shelfLedMat);

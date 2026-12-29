@@ -8,6 +8,7 @@ export class LightingManager {
     this.ledMaterials = ledMaterials;
     this.ledStrength = 1.0;
     this.currentMood = 'day';
+    this.isNight = false;
 
     this._setupLights();
     this.setMood('day');
@@ -34,10 +35,10 @@ export class LightingManager {
     this.fillLight.position.set(1.8, 2.4, 3.2);
     this.scene.add(this.fillLight);
 
-    this.rearDeskLight = new THREE.PointLight(0xff9e44, 1.4, 3.2, 2);
+    this.rearDeskLight = new THREE.PointLight(0xefe6d6, 0.78, 3.2, 2);
     this.rearDeskLight.position.set(0, DESK.height - 0.18, ROOM.backWallZ + 0.25);
 
-    this.shelfBounceLight = new THREE.PointLight(0xffaa52, 1.15, 2.4, 2);
+    this.shelfBounceLight = new THREE.PointLight(0xefe6d6, 0.68, 2.4, 2);
     this.shelfBounceLight.position.set(-0.68, 1.9, ROOM.backWallZ + 0.24);
 
     this.scene.add(this.rearDeskLight, this.shelfBounceLight);
@@ -47,6 +48,7 @@ export class LightingManager {
     const mood = LIGHTING_MOODS[moodKey];
     if (!mood) return;
     this.currentMood = moodKey;
+    this.isNight = moodKey === 'night';
 
     this.scene.background = new THREE.Color(mood.background);
     this.sunLight.color.setHex(mood.sunColor);
@@ -57,15 +59,21 @@ export class LightingManager {
     this.hemiLight.intensity = mood.hemiIntensity * 1.45;
     this.fillLight.intensity = mood.fillIntensity * 1.15;
     this.renderer.toneMappingExposure = mood.exposure;
+    this._applyLedState();
+  }
+
+  _applyLedState() {
+    const mult = this.isNight ? this.ledStrength : 0.0;
+    this.ledMaterials.forEach((mat) => {
+      mat.emissiveIntensity = 0.95 * mult;
+    });
+    this.rearDeskLight.intensity = 0.78 * mult;
+    this.shelfBounceLight.intensity = 0.68 * mult;
   }
 
   setLedIntensity(multiplier) {
     this.ledStrength = multiplier;
-    this.ledMaterials.forEach((mat) => {
-      mat.emissiveIntensity = 1.6 * multiplier;
-    });
-    this.rearDeskLight.intensity = 1.4 * multiplier;
-    this.shelfBounceLight.intensity = 1.15 * multiplier;
+    this._applyLedState();
   }
 
   update() {}

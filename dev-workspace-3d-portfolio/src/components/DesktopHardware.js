@@ -42,9 +42,9 @@ export function createDesktopHardware(maxAnisotropy = 8) {
   monitorGroup.add(armPole, vesaPlate);
 
   const backShellMat = new THREE.MeshStandardMaterial({
-    color: 0x14161a,
-    roughness: 0.45,
-    metalness: 0.4,
+    color: 0x262a30,
+    roughness: 0.36,
+    metalness: 0.62,
     side: THREE.DoubleSide
   });
   const backShell = new THREE.Mesh(
@@ -63,7 +63,7 @@ export function createDesktopHardware(maxAnisotropy = 8) {
     // Keep diffuse low and roughness matte so lights never wash out or glare across text
     color: new THREE.Color(0x0b0e13),
     emissive: new THREE.Color(0xffffff),
-    emissiveIntensity: 0.86,
+    emissiveIntensity: 0.8,
     roughness: 0.72,
     metalness: 0.0
   });
@@ -82,10 +82,6 @@ export function createDesktopHardware(maxAnisotropy = 8) {
   const portalMesh = new THREE.Mesh(createCurvedPlane(monWidth - 0.004, monHeight - 0.004, curveDepth), portalMat);
   portalMesh.position.set(0, monY, monZ + 0.003);
   monitorGroup.add(portalMesh);
-
-  const screenLight = new THREE.PointLight(0xcfe3ff, 0.46, 1.8, 2);
-  screenLight.position.set(0, monY, monZ + 0.25);
-  monitorGroup.add(screenLight);
 
   // Top-mounted 4K Webcam
   const webcamBody = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.03, 0.036), matteBlack);
@@ -166,14 +162,14 @@ export function createDesktopHardware(maxAnisotropy = 8) {
   shade.castShadow = true;
 
   const bulbMat = new THREE.MeshStandardMaterial({
-    color: 0xfff3d6,
-    emissive: 0xffbe6b,
-    emissiveIntensity: 3.0
+    color: 0xfaf6ef,
+    emissive: 0xf3e8d5,
+    emissiveIntensity: 1.85
   });
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.032, 14, 14), bulbMat);
   bulb.position.set(0.22, 0.43, 0.02);
 
-  const lampSpot = new THREE.SpotLight(0xffcb85, 3.2, 2.2, Math.PI / 3.4, 0.65, 1.6);
+  const lampSpot = new THREE.SpotLight(0xf7ead6, 2.4, 2.2, Math.PI / 3.4, 0.65, 1.6);
   lampSpot.position.set(0.22, 0.43, 0.02);
   lampSpot.target.position.set(0.36, 0.0, 0.08);
   lampGroup.add(lampBase, lowerArm, upperArm, shade, bulb, lampSpot, lampSpot.target);
@@ -218,9 +214,8 @@ export function createDesktopHardware(maxAnisotropy = 8) {
   let isDisplayPoweredOn = true;
 
   function syncUltrawideVisuals() {
-    screenMat.emissiveIntensity = isDisplayPoweredOn ? 0.86 : 0.0;
+    screenMat.emissiveIntensity = isDisplayPoweredOn ? 0.8 : 0.0;
     screenMat.color.setHex(isDisplayPoweredOn ? 0x0b0e13 : 0x080a0e);
-    screenLight.intensity = isDisplayPoweredOn ? 0.42 : 0.0;
   }
 
   return {
@@ -236,8 +231,8 @@ export function createDesktopHardware(maxAnisotropy = 8) {
       syncUltrawideVisuals();
     },
     setDeskLamp(isOn) {
-      bulbMat.emissiveIntensity = isOn ? 3.0 : 0.0;
-      lampSpot.intensity = isOn ? 3.2 : 0.0;
+      bulbMat.emissiveIntensity = isOn ? 1.85 : 0.0;
+      lampSpot.intensity = isOn ? 2.4 : 0.0;
     }
   };
 }

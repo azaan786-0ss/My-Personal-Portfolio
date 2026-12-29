@@ -364,33 +364,33 @@ export function createMacOSMonitorTexture(width = 3072, height = 1200) {
   ctx.scale(sx, sy);
   ctx.textBaseline = 'middle';
 
-  // 1. Realistic macOS Sonoma / Sequoia Coastal Twilight Wallpaper (zero lavender)
+  // 1. Realistic macOS Daylight Coastal-Sage Wallpaper (clean light mode, harmonizes with room walls)
   const sky = ctx.createLinearGradient(0, 0, logicalW, logicalH);
-  sky.addColorStop(0.0, '#07111E');
-  sky.addColorStop(0.32, '#10253F');
-  sky.addColorStop(0.62, '#194760');
-  sky.addColorStop(0.84, '#2B6274');
-  sky.addColorStop(1.0, '#0C1A2A');
+  sky.addColorStop(0.0, '#9DBED8');
+  sky.addColorStop(0.28, '#BED4E4');
+  sky.addColorStop(0.56, '#DCE4E5');
+  sky.addColorStop(0.82, '#E8E3D9');
+  sky.addColorStop(1.0, '#C8D1C7');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, logicalW, logicalH);
 
-  // Warm sunset horizon glow (right-center)
-  const sunGlow = ctx.createRadialGradient(logicalW * 0.72, logicalH * 0.56, 20, logicalW * 0.72, logicalH * 0.56, 560);
-  sunGlow.addColorStop(0.0, 'rgba(244, 184, 128, 0.55)');
-  sunGlow.addColorStop(0.38, 'rgba(204, 122, 74, 0.34)');
-  sunGlow.addColorStop(0.72, 'rgba(42, 92, 118, 0.12)');
-  sunGlow.addColorStop(1.0, 'rgba(7, 17, 30, 0)');
+  // Soft sunlit ivory atmospheric glow (right-center)
+  const sunGlow = ctx.createRadialGradient(logicalW * 0.72, logicalH * 0.44, 24, logicalW * 0.72, logicalH * 0.44, 580);
+  sunGlow.addColorStop(0.0, 'rgba(255, 250, 238, 0.78)');
+  sunGlow.addColorStop(0.4, 'rgba(242, 232, 214, 0.42)');
+  sunGlow.addColorStop(0.75, 'rgba(210, 222, 224, 0.14)');
+  sunGlow.addColorStop(1.0, 'rgba(210, 222, 224, 0)');
   ctx.fillStyle = sunGlow;
   ctx.fillRect(0, 0, logicalW, logicalH);
 
-  // Cool coastal cyan-blue upper atmospheric bloom
-  const skyGlow = ctx.createRadialGradient(logicalW * 0.22, logicalH * 0.18, 10, logicalW * 0.22, logicalH * 0.18, 520);
-  skyGlow.addColorStop(0.0, 'rgba(92, 170, 214, 0.28)');
-  skyGlow.addColorStop(1.0, 'rgba(9, 20, 36, 0)');
+  // Soft airy sky bloom (upper-left)
+  const skyGlow = ctx.createRadialGradient(logicalW * 0.22, logicalH * 0.16, 12, logicalW * 0.22, logicalH * 0.16, 520);
+  skyGlow.addColorStop(0.0, 'rgba(255, 255, 255, 0.48)');
+  skyGlow.addColorStop(1.0, 'rgba(255, 255, 255, 0)');
   ctx.fillStyle = skyGlow;
   ctx.fillRect(0, 0, logicalW, logicalH);
 
-  // Layered realistic coastal mountain ridges & silky waves
+  // Layered realistic daylight sage-slate mountain ridges
   const drawRidge = (pts, topCol, botCol, yTop) => {
     const grad = ctx.createLinearGradient(0, yTop, 0, logicalH);
     grad.addColorStop(0, topCol);
@@ -409,57 +409,57 @@ export function createMacOSMonitorTexture(width = 3072, height = 1200) {
 
   drawRidge(
     [[0, 290], [210, 215], [460, 265], [760, 195], [1040, 240], [1290, 182], [logicalW, 232]],
-    'rgba(22, 62, 86, 0.72)',
-    'rgba(9, 26, 44, 0.92)',
+    'rgba(148, 173, 186, 0.68)',
+    'rgba(116, 140, 152, 0.88)',
     182
   );
   drawRidge(
     [[0, 368], [260, 298], [560, 355], [870, 282], [1160, 344], [1380, 295], [logicalW, 338]],
-    'rgba(17, 46, 68, 0.85)',
-    'rgba(7, 20, 34, 0.96)',
+    'rgba(108, 129, 134, 0.84)',
+    'rgba(82, 101, 104, 0.94)',
     282
   );
   drawRidge(
     [[0, 446], [300, 392], [620, 438], [940, 386], [1240, 430], [1420, 396], [logicalW, 424]],
-    'rgba(10, 26, 42, 0.94)',
-    'rgba(5, 11, 20, 0.99)',
+    'rgba(74, 89, 86, 0.92)',
+    'rgba(52, 66, 62, 0.96)',
     386
   );
 
-  // Subtle horizon ocean shimmer line
+  // Subtle sunlit horizon mist line
   const shimmer = ctx.createLinearGradient(logicalW * 0.42, 0, logicalW * 0.92, 0);
-  shimmer.addColorStop(0, 'rgba(244, 184, 128, 0)');
-  shimmer.addColorStop(0.5, 'rgba(248, 210, 165, 0.22)');
-  shimmer.addColorStop(1, 'rgba(244, 184, 128, 0)');
+  shimmer.addColorStop(0, 'rgba(255, 250, 240, 0)');
+  shimmer.addColorStop(0.5, 'rgba(255, 252, 245, 0.45)');
+  shimmer.addColorStop(1, 'rgba(255, 250, 240, 0)');
   ctx.fillStyle = shimmer;
   ctx.fillRect(logicalW * 0.42, 340, logicalW * 0.5, 2);
 
-  // 2. Top macOS Frosted Menu Bar
+  // 2. Top macOS Light Frosted Menu Bar
   const barH = 30;
-  ctx.fillStyle = 'rgba(14, 19, 28, 0.72)';
+  ctx.fillStyle = 'rgba(248, 249, 251, 0.78)';
   ctx.fillRect(0, 0, logicalW, barH);
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
   ctx.fillRect(0, barH - 1, logicalW, 1);
 
-  // Crisp Apple icon mark
-  ctx.fillStyle = '#FFFFFF';
+  // Crisp Apple icon mark (dark ink for light menu bar)
+  ctx.fillStyle = '#1D1D1F';
   ctx.beginPath();
   ctx.arc(22, 16.5, 5.2, 0, Math.PI * 2);
   ctx.fill();
   ctx.beginPath();
   ctx.ellipse(24.2, 9.2, 2.3, 1.3, -0.55, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = 'rgba(14, 19, 28, 0.85)';
+  ctx.fillStyle = 'rgba(248, 249, 251, 0.92)';
   ctx.beginPath();
   ctx.arc(26.6, 15.2, 2.1, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = '#1D1D1F';
   ctx.font = '700 13px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif';
   ctx.fillText('Finder', 42, 15.5);
 
   ctx.font = '500 12.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif';
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+  ctx.fillStyle = 'rgba(29, 29, 31, 0.85)';
   const menuItems = ['File', 'Edit', 'View', 'Go', 'Window', 'Help'];
   let mx = 98;
   for (const label of menuItems) {
@@ -469,13 +469,13 @@ export function createMacOSMonitorTexture(width = 3072, height = 1200) {
 
   // Right status cluster (Wi-Fi, Battery, Search, Date/Time)
   ctx.textAlign = 'right';
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+  ctx.fillStyle = 'rgba(29, 29, 31, 0.9)';
   ctx.font = '500 12.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif';
   ctx.fillText('Sun Dec 27   8:15 PM', logicalW - 18, 15.5);
   ctx.textAlign = 'left';
 
   // Search magnifier icon
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+  ctx.strokeStyle = 'rgba(29, 29, 31, 0.8)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.arc(logicalW - 168, 14.5, 4.2, 0, Math.PI * 2);
@@ -486,7 +486,7 @@ export function createMacOSMonitorTexture(width = 3072, height = 1200) {
   ctx.stroke();
 
   // Wi-Fi waves
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+  ctx.strokeStyle = 'rgba(29, 29, 31, 0.85)';
   ctx.lineWidth = 1.4;
   [8, 5.2, 2.6].forEach((r) => {
     ctx.beginPath();
@@ -495,7 +495,7 @@ export function createMacOSMonitorTexture(width = 3072, height = 1200) {
   });
 
   // Battery pill
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+  ctx.strokeStyle = 'rgba(29, 29, 31, 0.65)';
   ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.roundRect(logicalW - 238, 10.5, 22, 10, 2.5);
@@ -504,7 +504,7 @@ export function createMacOSMonitorTexture(width = 3072, height = 1200) {
   ctx.beginPath();
   ctx.roundRect(logicalW - 236, 12.3, 16, 6.4, 1.3);
   ctx.fill();
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+  ctx.fillStyle = 'rgba(29, 29, 31, 0.65)';
   ctx.fillRect(logicalW - 215.5, 13.5, 1.8, 4);
 
   // 3. Realistic Right-Side macOS Desktop Icons (Classic Blue Folders + White PDF)
@@ -908,11 +908,11 @@ export function createMacOSMonitorTexture(width = 3072, height = 1200) {
   const dockY = logicalH - 72;
 
   ctx.save();
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.22)';
   ctx.shadowBlur = 18;
   ctx.shadowOffsetY = 8;
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
   ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.roundRect(dockX, dockY, dockW, dockH, 16);

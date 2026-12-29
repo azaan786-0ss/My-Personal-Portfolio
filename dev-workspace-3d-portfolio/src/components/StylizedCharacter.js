@@ -200,11 +200,6 @@ export function createStylizedCharacter({
   root.position.set(position[0], position[1], position[2]);
   root.rotation.y = rotationY;
 
-  // Gentle local lavender rim/fill light so the companion reads clearly against dark studio walls
-  const fillLight = new THREE.PointLight(0xe6dcff, 1.35, 3.2, 1.8);
-  fillLight.position.set(-0.35, 1.95, 0.85);
-  root.add(fillLight);
-
   // Pulsing amber floor ring for Click-to-Walk destinations
   const targetRingMat = new THREE.MeshBasicMaterial({
     color: 0xf59e0b,

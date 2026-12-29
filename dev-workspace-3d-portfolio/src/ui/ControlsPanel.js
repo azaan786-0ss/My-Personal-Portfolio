@@ -217,12 +217,15 @@ export function mountControlsPanel(root, callbacks) {
     return row;
   }
 
+  const deskLampRow = createToggle('Architect Desk Lamp', false, callbacks.onDeskLamp);
+  const deskLampInput = deskLampRow.querySelector('input');
+
   toggleSection.append(
     createToggle('Show 3D Character', true, (v) => {
       if (callbacks.onShowCompanion) callbacks.onShowCompanion(v);
     }),
-    createToggle('PC Tower & Ultrawide', true, callbacks.onPCPower),
-    createToggle('Architect Desk Lamp', true, callbacks.onDeskLamp)
+    createToggle('Ultrawide Monitor', true, callbacks.onPCPower),
+    deskLampRow
   );
 
   panel.append(modeSection, camSection, moodSection, sliderSection, charSection, companionSection, toggleSection);
@@ -242,6 +245,9 @@ export function mountControlsPanel(root, callbacks) {
     setSitButtonState(isSeated) {
       sitBtn.textContent = isSeated ? 'Stand Up from Chair' : 'Sit on Chair';
       sitBtn.classList.toggle('active', isSeated);
+    },
+    setDeskLampState(isOn) {
+      if (deskLampInput) deskLampInput.checked = Boolean(isOn);
     }
   };
 }

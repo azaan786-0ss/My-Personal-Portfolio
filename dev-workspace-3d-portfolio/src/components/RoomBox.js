@@ -6,6 +6,7 @@ import {
   createRugTexture
 } from '../textures/ProceduralTextures.js';
 import { createCircularWindow } from './CircularWindow3D.js';
+import { createArchitecturalClockWall } from './ArchitecturalClockWall.js';
 
 export function createRoomBox() {
   const group = new THREE.Group();
@@ -44,6 +45,11 @@ export function createRoomBox() {
   backWall.receiveShadow = true;
   group.add(backWall);
 
+  // Right Wall: Architectural Clock Gallery Wall (triptych + live clock + typography + walnut slats)
+  const clockWall = createArchitecturalClockWall({ initialMood: 'day' });
+  ledMaterials.push(...clockWall.ledMaterials);
+  group.add(clockWall.group);
+
   const ceiling = new THREE.Mesh(
     new THREE.PlaneGeometry(ROOM.width, ROOM.depth),
     new THREE.MeshStandardMaterial({ color: 0x202226, roughness: 0.95 })
@@ -52,23 +58,11 @@ export function createRoomBox() {
   ceiling.position.set(0, ROOM.height, 0);
   group.add(ceiling);
 
-  // 3. Baseboard & Warm LED Strip
+  // 3. Baseboard
   const trimMat = new THREE.MeshStandardMaterial({ color: 0x1e2024, roughness: 0.7 });
   const baseboard = new THREE.Mesh(new THREE.BoxGeometry(ROOM.width, 0.1, 0.03), trimMat);
   baseboard.position.set(0, 0.05, ROOM.backWallZ + 0.015);
   group.add(baseboard);
-
-  const baseboardLedMat = new THREE.MeshStandardMaterial({
-    color: 0xffd29d,
-    emissive: 0xffa84c,
-    emissiveIntensity: 1.5,
-    roughness: 0.3
-  });
-  ledMaterials.push(baseboardLedMat);
-
-  const baseboardLed = new THREE.Mesh(new THREE.BoxGeometry(ROOM.width - 0.6, 0.014, 0.014), baseboardLedMat);
-  baseboardLed.position.set(0, 0.106, ROOM.backWallZ + 0.02);
-  group.add(baseboardLed);
 
   // 4. Left Wall (Pale Moss) with Seamless Circular Window Cutout & Architectural Circular Window
   const leftWallGroup = new THREE.Group();
@@ -146,6 +140,7 @@ export function createRoomBox() {
     ledMaterials,
     wallMaterials,
     circularWindow,
+    clockWall,
     setWallColor(wall, hexColor) {
       const mat = wallMaterials[wall];
       if (!mat) return;

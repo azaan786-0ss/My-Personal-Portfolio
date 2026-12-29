@@ -7,7 +7,6 @@ export function createMainFurniture() {
   group.name = 'MainFurniture';
 
   const ledMaterials = [];
-  const fanMeshes = [];
 
   // 1. Industrial Walnut Desk
   const deskGroup = new THREE.Group();
@@ -40,9 +39,9 @@ export function createMainFurniture() {
   });
 
   const deskLedMat = new THREE.MeshStandardMaterial({
-    color: 0xffd29d,
-    emissive: 0xff9e3d,
-    emissiveIntensity: 1.7
+    color: 0xf7f2e8,
+    emissive: 0xefe2cb,
+    emissiveIntensity: 0.95
   });
   ledMaterials.push(deskLedMat);
   const deskLed = new THREE.Mesh(new THREE.BoxGeometry(DESK.width - 0.24, 0.012, 0.014), deskLedMat);
@@ -50,27 +49,7 @@ export function createMainFurniture() {
   deskGroup.add(deskLed);
   group.add(deskGroup);
 
-  // 2. 3-Drawer Matte Black Filing Cabinet (Left)
-  const cabinet = new THREE.Group();
-  const cabMat = new THREE.MeshStandardMaterial({ color: 0x1f2228, roughness: 0.62, metalness: 0.22 });
-  const cabBody = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.62, 0.56), cabMat);
-  cabBody.position.set(-0.98, 0.31, DESK.z + 0.02);
-  cabBody.castShadow = true;
-  cabBody.receiveShadow = true;
-  cabinet.add(cabBody);
-
-  const handleMat = new THREE.MeshStandardMaterial({ color: 0x0d0e11, roughness: 0.4, metalness: 0.5 });
-  for (let i = 0; i < 3; i++) {
-    const dy = 0.12 + i * 0.195;
-    const face = new THREE.Mesh(new THREE.BoxGeometry(0.43, 0.175, 0.018), cabMat);
-    face.position.set(-0.98, dy, DESK.z + 0.305);
-    const pull = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.016, 0.012), handleMat);
-    pull.position.set(-0.98, dy + 0.055, DESK.z + 0.316);
-    cabinet.add(face, pull);
-  }
-  group.add(cabinet);
-
-  // 3. High-Back Ergonomic Mesh Office Chair (Swivelable & Clickable)
+  // 2. High-Back Ergonomic Mesh Office Chair (Swivelable & Clickable)
   const chairRoot = new THREE.Group();
   chairRoot.name = 'OfficeChair';
   chairRoot.position.set(CHAIR_POS.x, CHAIR_POS.y, CHAIR_POS.z);
@@ -146,59 +125,6 @@ export function createMainFurniture() {
 
   group.add(chairRoot);
 
-  // 4. ATX PC Tower with Spinning Amber Ring Fans (Right)
-  const pcGroup = new THREE.Group();
-  pcGroup.position.set(0.98, 0.245, DESK.z + 0.04);
-
-  const pcCaseMat = new THREE.MeshStandardMaterial({ color: 0x15171b, roughness: 0.48, metalness: 0.45 });
-  const pcChassis = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.49, 0.48), pcCaseMat);
-  pcChassis.castShadow = true;
-  pcChassis.receiveShadow = true;
-  pcGroup.add(pcChassis);
-
-  const glassMat = new THREE.MeshPhysicalMaterial({
-    color: 0x111318,
-    roughness: 0.12,
-    metalness: 0.1,
-    transmission: 0.45,
-    transparent: true,
-    opacity: 0.78
-  });
-  const glassPanel = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.42), glassMat);
-  glassPanel.rotation.y = -Math.PI / 2;
-  glassPanel.position.set(-0.122, 0.0, 0.0);
-  pcGroup.add(glassPanel);
-
-  const pcRingMat = new THREE.MeshStandardMaterial({
-    color: 0xffb347,
-    emissive: 0xff8c1a,
-    emissiveIntensity: 2.2
-  });
-
-  [0.09, -0.06].forEach((fy) => {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.056, 0.0055, 10, 28), pcRingMat);
-    ring.position.set(0, fy, 0.244);
-    pcGroup.add(ring);
-
-    const fanHub = new THREE.Group();
-    fanHub.position.set(0, fy, 0.242);
-    for (let b = 0; b < 5; b++) {
-      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.046, 0.004), steelMat);
-      const ba = (b / 5) * Math.PI * 2;
-      blade.position.set(Math.cos(ba) * 0.022, Math.sin(ba) * 0.022, 0);
-      blade.rotation.z = ba + 0.4;
-      fanHub.add(blade);
-    }
-    fanMeshes.push(fanHub);
-    pcGroup.add(fanHub);
-  });
-
-  const pcInternalLight = new THREE.PointLight(0xff8c24, 0.9, 1.35, 2);
-  pcInternalLight.position.set(-0.18, 0.02, 0.18);
-  pcGroup.add(pcInternalLight);
-
-  group.add(pcGroup);
-
   return {
     group,
     chairRoot,
@@ -212,17 +138,6 @@ export function createMainFurniture() {
     },
     setChairZ(z) {
       chairRoot.position.z = z;
-    },
-    setPCPower(isOn) {
-      pcRingMat.emissiveIntensity = isOn ? 2.2 : 0.0;
-      pcInternalLight.intensity = isOn ? 0.9 : 0.0;
-    },
-    update(delta, pcPowerOn) {
-      if (pcPowerOn) {
-        fanMeshes.forEach((fan) => {
-          fan.rotation.z -= delta * 7.5;
-        });
-      }
     }
   };
 }
