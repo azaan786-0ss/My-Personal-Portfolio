@@ -55,7 +55,7 @@ export function createDesktopHardware(maxAnisotropy = 8) {
   backShell.castShadow = true;
   monitorGroup.add(backShell);
 
-  const screenTex = createMacOSMonitorTexture(3072, 1200);
+  const screenTex = createMacOSMonitorTexture(2048, 800);
   screenTex.anisotropy = Math.min(16, maxAnisotropy);
   const screenMat = new THREE.MeshStandardMaterial({
     map: screenTex,

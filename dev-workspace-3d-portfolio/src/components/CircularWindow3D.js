@@ -434,11 +434,12 @@ const DEFAULT_CLUSTER_PALETTE = ['#101c09', '#1c310e', '#2f4d16', '#4c6d1f', '#7
 const BASE_REPEAT = 0.84;
 const BASE_OFFSET = (1 - BASE_REPEAT) / 2; // 0.08 UV margin in every direction for smooth parallax
 
-function makeLayerTex(drawFn) {
+function makeLayerTex(drawFn, size = 768) {
   const canvas = document.createElement('canvas');
-  canvas.width = 1000;
-  canvas.height = 1000;
-  const ctx = canvas.getContext('2d');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.scale(size / 1000, size / 1000);
   drawFn(ctx);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -519,10 +520,10 @@ function renderOutdoorSceneLayers(moodKey) {
     }
   });
 
-  // Layer 0b: Drifting cloud banks & wispy cirrus (transparent)
+  // Layer 0b: Drifting cloud banks & wispy cirrus (transparent, 512px matches blurred softness ~4x faster)
   const clouds = makeLayerTex((ctx) => {
     ctx.save();
-    ctx.filter = 'blur(11px)';
+    ctx.filter = 'blur(6px)';
     ctx.globalAlpha = mood.isNight ? 0.18 : 0.38;
     ctx.fillStyle = mood.cloudWispColor;
     ctx.beginPath();
@@ -534,7 +535,7 @@ function renderOutdoorSceneLayers(moodKey) {
     ctx.restore();
 
     ctx.save();
-    ctx.filter = 'blur(8px)';
+    ctx.filter = 'blur(4px)';
     ctx.globalAlpha = mood.isNight ? 0.38 : 0.78;
     const cloudGrad = ctx.createLinearGradient(0, 440, 0, 520);
     cloudGrad.addColorStop(0, mood.cloudStops[0]);
@@ -560,7 +561,7 @@ function renderOutdoorSceneLayers(moodKey) {
     ctx.ellipse(225, 482, 110, 14, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
-  });
+  }, 512);
 
   // Layer 1: Layered misty mountains (transparent above ridge line)
   const mountains = makeLayerTex((ctx) => {
@@ -596,7 +597,7 @@ function renderOutdoorSceneLayers(moodKey) {
     );
 
     ctx.save();
-    ctx.filter = 'blur(14px)';
+    ctx.filter = 'blur(11px)';
     ctx.globalAlpha = mood.isNight ? 0.25 : 0.42;
     ctx.fillStyle = mood.mistColor;
     ctx.beginPath();
@@ -613,7 +614,7 @@ function renderOutdoorSceneLayers(moodKey) {
     );
 
     ctx.save();
-    ctx.filter = 'blur(14px)';
+    ctx.filter = 'blur(11px)';
     ctx.globalAlpha = mood.isNight ? 0.24 : 0.36;
     ctx.fillStyle = mood.mistColor;
     ctx.beginPath();
@@ -622,10 +623,10 @@ function renderOutdoorSceneLayers(moodKey) {
     ctx.restore();
   });
 
-  // Layer 1b: Drifting valley mist banks (transparent)
+  // Layer 1b: Drifting valley mist banks (transparent, 512px matches blurred softness ~4x faster)
   const mist = makeLayerTex((ctx) => {
     ctx.save();
-    ctx.filter = 'blur(14px)';
+    ctx.filter = 'blur(7px)';
     ctx.globalAlpha = mood.isNight ? 0.26 : 0.42;
     ctx.fillStyle = mood.mistColor;
     ctx.beginPath();
@@ -642,7 +643,7 @@ function renderOutdoorSceneLayers(moodKey) {
     ctx.ellipse(395, 742, 165, 18, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
-  });
+  }, 512);
 
   // Layer 2: Valley forest canopy + night fireflies (transparent above trees)
   const forest = makeLayerTex((ctx) => {
@@ -765,15 +766,15 @@ function createWindLayerMaterial(map, {
 
 function makeVignetteRimTex() {
   const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 512;
+  canvas.width = 256;
+  canvas.height = 256;
   const ctx = canvas.getContext('2d');
-  const rim = ctx.createRadialGradient(256, 256, 215, 256, 256, 256);
+  const rim = ctx.createRadialGradient(128, 128, 108, 128, 128, 128);
   rim.addColorStop(0, 'rgba(0,0,0,0)');
   rim.addColorStop(0.84, 'rgba(0,0,0,0.18)');
   rim.addColorStop(1, 'rgba(255, 200, 125, 0.36)');
   ctx.fillStyle = rim;
-  ctx.fillRect(0, 0, 512, 512);
+  ctx.fillRect(0, 0, 256, 256);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
@@ -798,6 +799,17 @@ export function createCircularWindow({
   let currentMoodKey = initialMood;
   const mood = CIRCULAR_WINDOW_MOODS[currentMoodKey] || CIRCULAR_WINDOW_MOODS.day;
   let activeLayers = getMoodLayers(currentMoodKey);
+
+  // Pre-warm the alternate room mood on idle so Day <-> Night switching feels instant
+  const warmMoodKey = currentMoodKey === 'night' ? 'day' : 'night';
+  const warmAltMood = () => {
+    if (!layerCache[warmMoodKey]) getMoodLayers(warmMoodKey);
+  };
+  if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(warmAltMood, { timeout: 2500 });
+  } else if (typeof window !== 'undefined') {
+    setTimeout(warmAltMood, 1200);
+  }
 
   // 1. Multi-layer Parallax + Wind-Animated Outdoor Scene (fixed circular geometry, GPU UV offsets & wind shader)
   const discGeo = new THREE.CircleGeometry(radius - 0.015, 64);

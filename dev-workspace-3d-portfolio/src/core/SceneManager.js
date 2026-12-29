@@ -31,18 +31,21 @@ export class SceneManager {
     this.renderer.toneMappingExposure = 1.08;
     container.appendChild(this.renderer.domElement);
 
-    // Photorealistic subtle depth-of-field post-processing pipeline
-    this.composer = new EffectComposer(this.renderer);
-    this.renderPass = new RenderPass(this.scene, this.camera);
-    this.bokehPass = new BokehPass(this.scene, this.camera, {
-      focus: 2.2,
-      aperture: 0.0,
-      maxblur: 0.005
-    });
-    this.outputPass = new OutputPass();
-    this.composer.addPass(this.renderPass);
-    this.composer.addPass(this.bokehPass);
-    this.composer.addPass(this.outputPass);
+    // Lazy-initialized only when depth-of-field is actually enabled (saves startup GPU memory & shader compile)
+    this.composer = null;
+    this.renderPass = null;
+    this.bokehPass = null;
+    this.outputPass = null;
+
+    this._onContextLost = (e) => {
+      e.preventDefault();
+      this.renderer.setAnimationLoop(null);
+    };
+    this._onContextRestored = () => {
+      this.renderer.setAnimationLoop(this._animate);
+    };
+    this.renderer.domElement.addEventListener('webglcontextlost', this._onContextLost, false);
+    this.renderer.domElement.addEventListener('webglcontextrestored', this._onContextRestored, false);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
@@ -58,11 +61,31 @@ export class SceneManager {
     window.addEventListener('resize', this._onResize);
   }
 
+  _ensureComposer() {
+    if (this.composer) return;
+    this.composer = new EffectComposer(this.renderer);
+    this.renderPass = new RenderPass(this.scene, this.camera);
+    this.bokehPass = new BokehPass(this.scene, this.camera, {
+      focus: 2.2,
+      aperture: 0.0,
+      maxblur: 0.005
+    });
+    this.outputPass = new OutputPass();
+    this.composer.addPass(this.renderPass);
+    this.composer.addPass(this.bokehPass);
+    this.composer.addPass(this.outputPass);
+  }
+
   setDepthOfField(focus, aperture) {
-    if (!this.bokehPass) return;
+    const active = aperture > 0.00001;
+    if (!active && !this.composer) {
+      this.usePostProcessing = false;
+      return;
+    }
+    this._ensureComposer();
     this.bokehPass.uniforms.focus.value = focus;
     this.bokehPass.uniforms.aperture.value = aperture;
-    this.usePostProcessing = aperture > 0.00001;
+    this.usePostProcessing = active;
   }
 
   registerUpdatable(fn) {
@@ -95,15 +118,18 @@ export class SceneManager {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
-    this.composer.setSize(w, h);
+    this.composer?.setSize(w, h);
   }
 
   dispose() {
     window.removeEventListener('resize', this._onResize);
+    this.renderer.domElement?.removeEventListener('webglcontextlost', this._onContextLost);
+    this.renderer.domElement?.removeEventListener('webglcontextrestored', this._onContextRestored);
     this.renderer.setAnimationLoop(null);
     this.controls.dispose();
     this.composer?.dispose?.();
     this.renderer.dispose();
+    this.renderer.forceContextLoss?.();
     this.renderer.domElement?.remove();
   }
 }

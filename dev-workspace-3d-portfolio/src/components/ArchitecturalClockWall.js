@@ -96,7 +96,7 @@ function createSeededRandom(seed = 42) {
   };
 }
 
-function createPlasterCanvas(width = 512, height = 512) {
+function createPlasterCanvas(width = 256, height = 256) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -106,10 +106,10 @@ function createPlasterCanvas(width = 512, height = 512) {
   ctx.fillStyle = '#E6DDD4';
   ctx.fillRect(0, 0, width, height);
 
-  for (let i = 0; i < 160; i++) {
+  for (let i = 0; i < 64; i++) {
     const x = rand() * width;
     const y = rand() * height;
-    const r = 24 + rand() * 88;
+    const r = 12 + rand() * 44;
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
     const shade = rand() > 0.5 ? 'rgba(255,250,245,0.035)' : 'rgba(182,165,150,0.032)';
     g.addColorStop(0, shade);
@@ -211,15 +211,18 @@ function createGlowTexture(innerHex = '#FFF0CC', midHex = '#FFCE85') {
 }
 
 function createTriptychPanelCanvases() {
-  const panelW = 540;
-  const panelH = 1260;
-  const totalW = panelW * 3;
-  const totalH = panelH;
+  const panelW = 360;
+  const panelH = 840;
+  const realW = panelW * 3;
+  const realH = panelH;
+  const totalW = 1620;
+  const totalH = 1260;
 
   const pano = document.createElement('canvas');
-  pano.width = totalW;
-  pano.height = totalH;
+  pano.width = realW;
+  pano.height = realH;
   const ctx = pano.getContext('2d');
+  ctx.scale(realW / totalW, realH / totalH);
   const rand = createSeededRandom(2026);
 
   const sky = ctx.createLinearGradient(0, 0, 0, totalH * 0.72);
@@ -965,9 +968,26 @@ export function createArchitecturalClockWall({ initialMood = 'day' } = {}) {
         const extrude = createGlyphTexture(ch, '#0E1012');
         trackTex(front.texture);
         trackTex(extrude.texture);
-        glyphCache.set(ch, { front, extrude });
+        // Reuse 2 shared materials per unique glyph instead of creating 108 unique instances
+        const frontMat = trackMat(new THREE.MeshStandardMaterial({
+          map: front.texture,
+          transparent: false,
+          alphaTest: 0.42,
+          roughness: 0.38,
+          metalness: 0.14,
+          side: THREE.DoubleSide
+        }));
+        const extrudeMat = trackMat(new THREE.MeshStandardMaterial({
+          map: extrude.texture,
+          transparent: false,
+          alphaTest: 0.42,
+          roughness: 0.65,
+          metalness: 0.14,
+          side: THREE.DoubleSide
+        }));
+        glyphCache.set(ch, { front, frontMat, extrudeMat });
       }
-      const { front, extrude } = glyphCache.get(ch);
+      const { front, frontMat, extrudeMat } = glyphCache.get(ch);
       const glyphW = letterHeight * front.advanceRatio;
       const cx = cursorX + glyphW * 0.5;
       const cz = veneerFrontZ + letterDepth * 0.5 + 0.002;
@@ -978,15 +998,7 @@ export function createArchitecturalClockWall({ initialMood = 'day' } = {}) {
       for (let s = 0; s < sliceCount; s++) {
         const isFront = s === sliceCount - 1;
         const zSlice = -letterDepth * 0.5 + (s / (sliceCount - 1)) * letterDepth;
-        const mat = trackMat(new THREE.MeshStandardMaterial({
-          map: isFront ? front.texture : extrude.texture,
-          transparent: false,
-          alphaTest: 0.42,
-          roughness: isFront ? 0.38 : 0.65,
-          metalness: 0.14,
-          side: THREE.DoubleSide
-        }));
-        const slice = new THREE.Mesh(planeGeo, mat);
+        const slice = new THREE.Mesh(planeGeo, isFront ? frontMat : extrudeMat);
         slice.position.z = zSlice;
         if (isFront) slice.castShadow = true;
         letterGroup.add(slice);
