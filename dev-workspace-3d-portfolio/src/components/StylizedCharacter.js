@@ -188,6 +188,7 @@ export function createStylizedCharacter({
   scene,
   getChairYaw = () => 0,
   onChairZChange = null,
+  onLoaded = null,
   url = './character.glb',
   position = [-1.38, 0.018, -0.58],
   rotationY = 0.52,
@@ -495,6 +496,7 @@ export function createStylizedCharacter({
       if (state.sitPhase === 'seated' && mixer) {
         mixer.update(0);
       }
+      if (onLoaded) onLoaded();
     },
     undefined,
     (err) => {

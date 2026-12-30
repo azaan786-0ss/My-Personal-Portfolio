@@ -40,6 +40,7 @@ function bootstrap() {
     scene: sceneManager.scene,
     getChairYaw: () => furniture.getChairYaw(),
     onChairZChange: (z) => furniture.setChairZ(z),
+    onLoaded: () => sceneManager.requestShadowUpdate(),
     url: './character.glb',
     position: [-1.38, 0.018, -0.58],
     rotationY: 0.52,
@@ -160,14 +161,21 @@ function bootstrap() {
       roomBox.clockWall?.setMood(mood);
       hardware.setDeskLamp(isNight);
       controlsUI.setDeskLampState(isNight);
+      sceneManager.requestShadowUpdate();
     },
     onLedStrength: (val) => {
       lighting.setLedIntensity(val);
       roomBox.circularWindow?.setLedIntensity(val);
       roomBox.clockWall?.setLedIntensity(val);
     },
-    onChairSwivel: (deg) => furniture.setChairSwivel(deg),
-    onCharacterTurn: (deg) => companion.setTurnDegrees(deg),
+    onChairSwivel: (deg) => {
+      furniture.setChairSwivel(deg);
+      sceneManager.requestShadowUpdate();
+    },
+    onCharacterTurn: (deg) => {
+      companion.setTurnDegrees(deg);
+      sceneManager.requestShadowUpdate();
+    },
     onWalkPace: (pace) => companion.setWalkPace(pace),
     onWalkMode: (mode) => {
       if (cinematic.active) {
@@ -183,7 +191,10 @@ function bootstrap() {
       }
       companion.toggleSit();
     },
-    onShowCompanion: (v) => companion.setVisible(v),
+    onShowCompanion: (v) => {
+      companion.setVisible(v);
+      sceneManager.requestShadowUpdate();
+    },
     onCompanionPose: (pose) => companion.setPose(pose),
     onCompanionExpression: (expr) => companion.setExpression(expr),
     onPCPower: (isOn) => {
@@ -218,6 +229,8 @@ function bootstrap() {
   }
 
   domEl.addEventListener('pointermove', (e) => {
+    // Skip raycasting while orbiting/dragging so camera motion stays silky smooth
+    if (e.buttons !== 0) return;
     if (monitorOverlay.isOpen()) {
       domEl.style.cursor = 'default';
       return;
@@ -341,12 +354,19 @@ function bootstrap() {
   // =========================================================================
   // Master Frame Loop
   // =========================================================================
+  let frameCount = 0;
+  let lastCompanionVis = companion.root.visible;
   sceneManager.registerUpdatable((delta, elapsed) => {
+    frameCount++;
     cinematic.update(delta);
     cameraController.update(delta);
     lighting.update(elapsed);
-    roomBox.circularWindow?.update(elapsed, delta, sceneManager.camera);
-    roomBox.clockWall?.update();
+
+    // Pause hidden 3D background animations while the opaque full-screen Act II website covers the canvas
+    if (cinematic.monitorEntryState !== 'inside') {
+      roomBox.circularWindow?.update(elapsed, delta, sceneManager.camera);
+      roomBox.clockWall?.update();
+    }
     // Old procedural developer character commented out:
     // character.update(delta, elapsed, (isSeated) => {
     //   controlsUI.setSitButtonState(isSeated);
@@ -354,6 +374,14 @@ function bootstrap() {
     companion.update(delta, elapsed, (isSeated) => {
       controlsUI.setSitButtonState(isSeated);
     });
+
+    // Smart shadow updates: every frame while walking/sitting/standing, every 4th frame during subtle idle typing
+    const visChanged = companion.root.visible !== lastCompanionVis;
+    lastCompanionVis = companion.root.visible;
+    const isMovingOrTransitioning = companion.state.speed > 0.02 || companion.state.sitPhase === 'walking_to_chair' || companion.state.sitPhase === 'turning' || companion.state.sitPhase === 'sitting_down' || companion.state.sitPhase === 'standing_up';
+    if (visChanged || isMovingOrTransitioning || (companion.root.visible && cinematic.monitorEntryState !== 'inside' && frameCount % 4 === 0)) {
+      sceneManager.requestShadowUpdate();
+    }
   });
 
   sceneManager.start();

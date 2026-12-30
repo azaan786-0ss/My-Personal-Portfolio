@@ -27,6 +27,8 @@ export class SceneManager {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.shadowMap.needsUpdate = true;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.08;
     container.appendChild(this.renderer.domElement);
@@ -49,7 +51,10 @@ export class SceneManager {
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
-    this.controls.dampingFactor = 0.06;
+    this.controls.dampingFactor = 0.048;
+    this.controls.rotateSpeed = 0.85;
+    this.controls.zoomSpeed = 0.85;
+    this.controls.panSpeed = 0.8;
     this.controls.minDistance = 0.75;
     this.controls.maxDistance = 5.4;
     this.controls.maxPolarAngle = Math.PI / 2 - 0.03;
@@ -86,6 +91,10 @@ export class SceneManager {
     this.bokehPass.uniforms.focus.value = focus;
     this.bokehPass.uniforms.aperture.value = aperture;
     this.usePostProcessing = active;
+  }
+
+  requestShadowUpdate() {
+    this.renderer.shadowMap.needsUpdate = true;
   }
 
   registerUpdatable(fn) {

@@ -573,7 +573,6 @@ export function createArchitecturalClockWall({ initialMood = 'day' } = {}) {
   );
   veneerMesh.position.set(toWallX(LAYOUT.veneer.x), midY, veneerD * 0.5);
   veneerMesh.receiveShadow = true;
-  veneerMesh.castShadow = true;
   group.add(veneerMesh);
 
   // 3. Full-height walnut acoustic slats on dark felt backing
@@ -596,7 +595,6 @@ export function createArchitecturalClockWall({ initialMood = 'day' } = {}) {
     const sx = toWallX(LAYOUT.slats.startX + i * LAYOUT.slats.spacing);
     const slat = new THREE.Mesh(slatGeo, walnutMat);
     slat.position.set(sx, midY, (LAYOUT.slats.depth * S) * 0.5 + 0.008);
-    slat.castShadow = true;
     slat.receiveShadow = true;
     group.add(slat);
   }
@@ -730,7 +728,6 @@ export function createArchitecturalClockWall({ initialMood = 'day' } = {}) {
     matteBlackMat
   );
   arm.position.set(barX, barY + 0.02, 0.095);
-  arm.castShadow = true;
   featureGroup.add(arm);
 
   const lightBar = new THREE.Mesh(
@@ -738,7 +735,6 @@ export function createArchitecturalClockWall({ initialMood = 'day' } = {}) {
     matteBlackMat
   );
   lightBar.position.set(barX, barY, 0.17);
-  lightBar.castShadow = true;
   featureGroup.add(lightBar);
 
   const barDiffuserMat = trackMat(new THREE.MeshStandardMaterial({
@@ -794,7 +790,6 @@ export function createArchitecturalClockWall({ initialMood = 'day' } = {}) {
       matteBlackMat
     );
     back.position.z = -frameDepth * 0.5 + 0.007;
-    back.castShadow = true;
     back.receiveShadow = true;
     frameGroup.add(back);
 
@@ -803,7 +798,6 @@ export function createArchitecturalClockWall({ initialMood = 'day' } = {}) {
       matteBlackMat
     );
     topRail.position.y = frameHeight * 0.5 - bezelWidth * 0.5;
-    topRail.castShadow = true;
     frameGroup.add(topRail);
 
     const bottomRail = new THREE.Mesh(
@@ -811,7 +805,6 @@ export function createArchitecturalClockWall({ initialMood = 'day' } = {}) {
       matteBlackMat
     );
     bottomRail.position.y = -frameHeight * 0.5 + bezelWidth * 0.5;
-    bottomRail.castShadow = true;
     frameGroup.add(bottomRail);
 
     const leftRail = new THREE.Mesh(
@@ -819,7 +812,6 @@ export function createArchitecturalClockWall({ initialMood = 'day' } = {}) {
       matteBlackMat
     );
     leftRail.position.x = -frameWidth * 0.5 + bezelWidth * 0.5;
-    leftRail.castShadow = true;
     frameGroup.add(leftRail);
 
     const rightRail = new THREE.Mesh(
@@ -827,7 +819,6 @@ export function createArchitecturalClockWall({ initialMood = 'day' } = {}) {
       matteBlackMat
     );
     rightRail.position.x = frameWidth * 0.5 - bezelWidth * 0.5;
-    rightRail.castShadow = true;
     frameGroup.add(rightRail);
 
     const artTex = trackTex(new THREE.CanvasTexture(triptychCanvases[i]));
@@ -871,7 +862,6 @@ export function createArchitecturalClockWall({ initialMood = 'day' } = {}) {
       LAYOUT.clock.batonDepth * 0.5 + 0.002
     );
     baton.rotation.z = -angle;
-    baton.castShadow = true;
     baton.receiveShadow = true;
     featureGroup.add(baton);
   }
@@ -886,7 +876,6 @@ export function createArchitecturalClockWall({ initialMood = 'day' } = {}) {
   );
   hubBase.rotation.x = Math.PI / 2;
   hubBase.position.z = 0.014;
-  hubBase.castShadow = true;
   clockCenterGroup.add(hubBase);
 
   const brassCap = new THREE.Mesh(
@@ -895,7 +884,6 @@ export function createArchitecturalClockWall({ initialMood = 'day' } = {}) {
   );
   brassCap.rotation.x = Math.PI / 2;
   brassCap.position.z = 0.068;
-  brassCap.castShadow = true;
   clockCenterGroup.add(brassCap);
 
   function buildClockHand({ length, tail, width: w, depth: d, zOffset, material }) {
@@ -906,7 +894,6 @@ export function createArchitecturalClockWall({ initialMood = 'day' } = {}) {
       material
     );
     blade.position.y = (length - tail) * 0.5;
-    blade.castShadow = true;
     pivot.add(blade);
 
     const collar = new THREE.Mesh(
@@ -1000,7 +987,6 @@ export function createArchitecturalClockWall({ initialMood = 'day' } = {}) {
         const zSlice = -letterDepth * 0.5 + (s / (sliceCount - 1)) * letterDepth;
         const slice = new THREE.Mesh(planeGeo, isFront ? frontMat : extrudeMat);
         slice.position.z = zSlice;
-        if (isFront) slice.castShadow = true;
         letterGroup.add(slice);
       }
 
@@ -1015,23 +1001,43 @@ export function createArchitecturalClockWall({ initialMood = 'day' } = {}) {
     tealMat
   );
   tealBarMesh.position.set(tealBar.x, tealBar.y, tealBar.z);
-  tealBarMesh.castShadow = true;
   tealBarMesh.receiveShadow = true;
   featureGroup.add(tealBarMesh);
 
   let currentPreset = preset0;
   let ledMultiplier = 1.0;
 
+  // Zero-allocation live clock sync using local-midnight anchor + performance.now()
+  const initNow = new Date();
+  const midnightOffsetMs =
+    (initNow.getHours() * 3600 + initNow.getMinutes() * 60 + initNow.getSeconds()) * 1000 +
+    initNow.getMilliseconds() -
+    performance.now();
+  let lastMinuteKey = -1;
+
   function syncClockHands() {
-    const now = new Date();
-    const s = now.getSeconds() + now.getMilliseconds() / 1000;
-    const m = now.getMinutes() + s / 60;
-    const h = (now.getHours() % 12) + m / 60;
-    hourHandPivot.rotation.z = -(h / 12) * Math.PI * 2;
-    minuteHandPivot.rotation.z = -(m / 60) * Math.PI * 2;
+    const dayMs = (midnightOffsetMs + performance.now()) % 43200000;
+    const s = (dayMs / 1000) % 60;
     secondHandPivot.rotation.z = -(s / 60) * Math.PI * 2;
+    const minuteKey = Math.floor(dayMs / 1000);
+    if (minuteKey !== lastMinuteKey) {
+      lastMinuteKey = minuteKey;
+      const m = (dayMs / 60000) % 60;
+      const h = (dayMs / 3600000) % 12;
+      hourHandPivot.rotation.z = -(h / 12) * Math.PI * 2;
+      minuteHandPivot.rotation.z = -(m / 60) * Math.PI * 2;
+    }
   }
   syncClockHands();
+
+  // Freeze static wall & typography matrices so Three.js skips redundant per-frame matrix math
+  const dynamicClockNodes = new Set([hourHandPivot, minuteHandPivot, secondHandPivot]);
+  group.updateMatrixWorld(true);
+  group.traverse((obj) => {
+    if (dynamicClockNodes.has(obj)) return;
+    obj.matrixAutoUpdate = false;
+    obj.updateMatrix();
+  });
 
   function applyLighting() {
     plasterMat.color.set(currentPreset.wallTint);

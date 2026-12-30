@@ -917,10 +917,27 @@ export function createCircularWindow({
 
   let cloudDriftX = 0;
   let mistDriftX = 0;
+  let lastOffsetKeyPx = 999;
+  let lastOffsetKeyPy = 999;
+  let lastCloudDrift = 999;
+  let lastMistDrift = 999;
 
-  function applyParallaxOffsets() {
+  function applyParallaxOffsets(force = false) {
     const px = smoothParallax.x;
     const py = smoothParallax.y;
+    if (
+      !force &&
+      Math.abs(px - lastOffsetKeyPx) < 0.00004 &&
+      Math.abs(py - lastOffsetKeyPy) < 0.00004 &&
+      Math.abs(cloudDriftX - lastCloudDrift) < 0.00004 &&
+      Math.abs(mistDriftX - lastMistDrift) < 0.00004
+    ) {
+      return;
+    }
+    lastOffsetKeyPx = px;
+    lastOffsetKeyPy = py;
+    lastCloudDrift = cloudDriftX;
+    lastMistDrift = mistDriftX;
     activeLayers.sky.offset.set(BASE_OFFSET + px * PARALLAX_STRENGTH.sky, BASE_OFFSET + py * PARALLAX_STRENGTH.sky);
     activeLayers.clouds.offset.set(
       THREE.MathUtils.clamp(BASE_OFFSET + px * PARALLAX_STRENGTH.clouds + cloudDriftX, 0.004, 0.156),
@@ -969,7 +986,7 @@ export function createCircularWindow({
       const activeMult = currentMoodKey === 'night' ? ledMultiplier : 0.0;
       ledMat.emissiveIntensity = 1.15 * activeMult;
       bounceLight.intensity = 0.55 * activeMult;
-      applyParallaxOffsets();
+      applyParallaxOffsets(true);
     },
     setLedIntensity(multiplier) {
       ledMultiplier = multiplier;

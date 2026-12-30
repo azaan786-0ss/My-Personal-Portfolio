@@ -50,6 +50,8 @@ export class CinematicController {
     this.glideStartPos = new THREE.Vector3();
     this.glideStartLook = new THREE.Vector3();
     this.glideStartFov = 37.5;
+    this._tmpPos = new THREE.Vector3();
+    this._tmpLook = new THREE.Vector3();
 
     this._buildCurves();
     this._bindScrollInputs();
@@ -465,7 +467,7 @@ export class CinematicController {
       return;
     }
 
-    const damp = 1 - Math.exp(-5.2 * dt);
+    const damp = 1 - Math.exp(-4.6 * dt);
     this.currentProgress = THREE.MathUtils.lerp(this.currentProgress, this.targetProgress, damp);
     const p = this.currentProgress;
 
@@ -478,12 +480,12 @@ export class CinematicController {
       }
     }
 
-    // 1. Camera Path, Lens & Depth of Field
-    const pos = new THREE.Vector3();
-    const look = new THREE.Vector3();
+    // 1. Camera Path & Lens (reuses scratch vectors; keeps frame rate locked with zero mid-scroll DOF stalls)
+    const pos = this._tmpPos;
+    const look = this._tmpLook;
     let fov = 46;
     let dofFocus = 2.4;
-    let dofAperture = 0.0;
+    const dofAperture = 0.0;
 
     if (p <= TIMELINE.HERO_HOLD_END) {
       const t12 = THREE.MathUtils.clamp(p / TIMELINE.MONITOR_ENTRY_END, 0, 1);
@@ -493,12 +495,7 @@ export class CinematicController {
       // Act 1: 35mm wide (46°) -> 50mm close over-the-shoulder (37.5°), then gently opens into monitor
       const act1Blend = smoothstep(0.0, TIMELINE.ACT1_END, p);
       fov = THREE.MathUtils.lerp(46, 37.5, act1Blend);
-
-      // Disable Bokeh DOF when approaching/zooming into the monitor so screen text stays razor sharp
-      const dofIn = smoothstep(0.08, 0.22, p);
-      const dofOut = 1 - smoothstep(0.24, 0.34, p);
       dofFocus = THREE.MathUtils.lerp(2.6, 1.35, act1Blend);
-      dofAperture = 0.00018 * dofIn * dofOut;
     } else {
       const t3 = THREE.MathUtils.clamp((p - TIMELINE.HERO_HOLD_END) / (TIMELINE.END - TIMELINE.HERO_HOLD_END), 0, 1);
       this.act3PosCurve.getPoint(t3, pos);
@@ -508,7 +505,6 @@ export class CinematicController {
       const widen = smoothstep(0.86, 1.0, p);
       fov = THREE.MathUtils.lerp(39.5, 49.5, widen);
       dofFocus = pos.distanceTo(look);
-      dofAperture = 0.0;
     }
 
     this.camera.position.copy(pos);
