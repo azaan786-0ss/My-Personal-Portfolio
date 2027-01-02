@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tech Farmhouse Village</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#183832;background:#dceced;font:14px system-ui,sans-serif;overflow:hidden}
+body:after{content:"";pointer-events:none;position:absolute;inset:0;background:linear-gradient(180deg,#fffdf46b,transparent 23%,transparent 84%,#25341e44)}canvas{display:block;cursor:grab}canvas:active{cursor:grabbing}
+header,aside,nav,footer{position:fixed;z-index:1}
+header{left:clamp(18px,3.5vw,60px);top:clamp(20px,4vh,50px);pointer-events:none}
+small{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+small span{height:1px;width:32px;background:#6b8279}
+h1{font:normal clamp(30px,4.2vw,54px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:8px 0 6px}
+p{margin:0;font-size:13px;font-weight:500}
+nav,summary,section{background:#fffef7f2;box-shadow:0 4px 20px #222d2120;border:1px solid #ffffff9c}
+aside{right:3.5%;top:4%}details{position:relative}
+summary{cursor:pointer;display:flex;align-items:center;gap:9px;padding:11px 16px;border-radius:24px;font-weight:550;list-style:none}
+summary::-webkit-details-marker{display:none}
+section{max-height:calc(100dvh - 112px);overflow:auto;position:absolute;top:54px;right:0;border-radius:14px;min-width:205px;padding:9px 14px}
+label{display:flex;align-items:center;gap:9px;cursor:pointer;padding:7px 0}
+input{accent-color:#214d40;width:16px;height:16px;margin:0}
+nav{display:flex;align-items:center;gap:3px;bottom:max(25px,5vh);left:50%;transform:translateX(-50%);padding:5px;border-radius:32px}
+button{cursor:pointer;border:0;font:inherit;font-weight:550;color:inherit;background:none;padding:12px clamp(9px,2vw,19px);white-space:nowrap;border-radius:25px}
+button:hover,summary:hover{background:#f2f2e9}button[aria-pressed=true]{background:#21473d;color:white}
+footer{bottom:1.5vh;left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff;font-size:12px;text-shadow:0 1px 6px #37431f,0 0 4px #37431f}
+@media(max-width:520px){button{padding:10px clamp(4px,1.65vw,10px);font-size:clamp(11px,3.1vw,13px)}summary{font-size:0;gap:0;padding:11px}p{font-size:12px}small{font-size:10px}aside{top:20px}}
+@media(max-height:520px){header,aside{top:12px}h1{font-size:22px}p,footer{display:none}nav{bottom:10px}button{padding:7px 13px}section{top:46px}label{padding:5px 0}}
+.detail header{background:#fffef6ee;border:1px solid #ffffffae;box-shadow:0 4px 16px #182d2914;padding:12px 17px;border-radius:15px}
+.detail header h1{font-size:clamp(21px,3vw,32px);margin:5px 0}
+button:disabled,label:has(input:disabled){opacity:.46;cursor:default}
+@media(max-width:430px){.detail header{padding:9px 12px}.detail header h1{font-size:20px}.detail header p{font-size:11px}}
+@media(max-height:520px){.detail header{padding:6px 10px}.detail header h1{font-size:18px}}
+aside{z-index:3;display:flex;align-items:flex-start;gap:8px}#lighting{display:flex;align-items:center;gap:7px;background:#fffef7f2;box-shadow:0 4px 20px #222d2120;border:1px solid #ffffff9c;padding:11px 15px}#lighting[aria-pressed=true]{color:#fff3d7;background:#2b4142}
+.dusk:not(.detail) header{color:#f9f3e6;text-shadow:0 1px 6px #25263680}.dusk:after{background:linear-gradient(180deg,#17233044,transparent 28%,transparent 75%,#1920345c)}
+@media(max-width:610px){#lighting span{display:none}#lighting{padding:11px}nav{max-width:97vw}nav button{padding:9px clamp(3px,1.02vw,6px);font-size:clamp(10px,2.96vw,13px)}}
+@media(max-width:365px){nav{flex-wrap:wrap;justify-content:center;border-radius:20px;width:255px}header p{font-size:10px}header h1{font-size:24px}}
+#play{padding:12px;display:grid;place-items:center;background:#fffef7ed;box-shadow:0 4px 20px #222d2120}
+section{width:254px;max-height:max(145px,calc(100dvh - 190px));overscroll-behavior:contain}
+section strong{display:block;margin:10px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:1.5px}
+.tuning summary{font-size:13px;padding:9px 0;background:none;border:none;box-shadow:none;justify-content:space-between;color:#2b674e}
+.tuning summary:after{content:'+'}.tuning[open] summary:after{content:'−'}input[type=range]{width:104px;margin-left:auto}
+header{text-shadow:0 1px 8px #ffffff9a}
+@media(max-width:710px){header h1{font-size:25px}aside{gap:5px}aside>details>summary{font-size:0;padding:11px;gap:0}#lighting{font-size:12px;padding:11px}header p{font-size:11px}}
+@media(max-width:530px){#lighting span{display:none}header p{display:none}header small{letter-spacing:1px;font-size:9px}header h1{font-size:21px}.detail header{padding:10px}aside{right:10px}header{left:12px}}
+@media(max-width:710px){#lighting span{display:inline}}@media(max-width:545px){#lighting span{display:none}}
+@media(max-width:380px){.detail header{left:8px;padding:7px}.detail header h1{font-size:17px}header small{letter-spacing:.3px;gap:6px}small span{width:17px}aside{gap:3px}#play,#lighting,aside>details>summary{padding:9px}}
+
+#travel{display:flex;align-items:center;gap:12px;background:#145554;color:#fffdf0}
+#travel:hover{background:#0a4343}
+#travel svg{width:18px;height:18px}
+body.coast nav [data-view]:not([data-view=beach],[data-view=orbit]){display:none}
+body.coast nav [data-view=beach]{background:#d9ece6;color:#164c48}
+body:not(.coast) #travel{display:none}
+body.coast h1{font-style:italic}
+body.coast header{color:#163f42}
+body.coast.dusk header{color:#fff5e1}
+input[type=text],select{display:block;width:100%;padding:8px;font:inherit;color:inherit;background:#fffefa;border:1px solid #b2c3bb;border-radius:7px;height:auto;margin-bottom:6px}
+@media(max-width:800px){body:not(.coast) nav{max-width:96vw;justify-content:center;flex-wrap:wrap;width:max-content;border-radius:21px}body:not(.coast) nav button{font-size:12px;padding:9px 8px}}
+@media(max-width:545px){body.coast nav{width:max-content;flex-wrap:nowrap}body.coast nav button{padding:10px 9px;font-size:12px}#travel{gap:5px}}
+</style>
+</head>
+<body class="coast">
+<header><small>Farmhouse <span></span> Simulator</small><h1>Tech Farmhouse</h1><p></p></header>
+<aside><button id="lighting" aria-label="Switch sky theme"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg><span>Golden Morning</span></button><button id="play" aria-label="Pause waves, wind and clouds" title="Pause waves, wind and clouds"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="3" fill="none"><path d="M7 5v14M17 5v14"/></svg></button><details><summary aria-label="Layers"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Layers</summary>
+<section>
+<strong>Coast</strong>
+<label for="village">Village sign</label>
+<input type="text" id="village" maxlength="38">
+<details class="tuning"><summary>Water &amp; waves</summary>
+<select aria-label="Water colour" id="water"></select>
+<label>Wave height<input data-wave="waveHeight" type="range" min="0" max="1.4" step=".01"></label>
+<label>Frequency<input data-wave="waveFrequency" type="range" min=".3" max="2.5" step=".05"></label>
+<label>Speed<input data-wave="waveSpeed" type="range" min="0" max="2" step=".05"></label>
+<label>Foam<input data-wave="foamIntensity" type="range" min="0" max="1.5" step=".01"></label>
+</details>
+<strong>Environment</strong>
+<label><input data-setting="showGarden" type="checkbox" checked>Vegetable garden</label>
+<label><input data-setting="showFences" type="checkbox" checked>Fences</label>
+<label><input data-setting="showRoads" type="checkbox" checked>Gravel roads</label>
+<label><input data-setting="showMudRoad" type="checkbox" checked>Country roads</label>
+<details class="tuning"><summary>Sky &amp; terrain settings</summary>
+<label>Sun height<input data-param="sunElevation" type="range" min="1" max="85" step="1"></label>
+<label>Sun direction<input data-param="sunAzimuth" type="range" min="-180" max="180"></label>
+<label>Haze<input data-param="haze" type="range" min="0" max="1" step=".01"></label>
+<label>Cloud size<input data-param="cloudScale" type="range" min=".1" max="2" step=".05"></label>
+<label>Wind<input data-param="windSpeed" type="range" min="0" max="55" step="1"></label>
+<label>Grass density<input data-param="grassDensity" type="range" min="0" max="1" step=".01"></label>
+<label>Grass height<input data-param="grassHeight" type="range" min=".2" max="2.5" step=".05"></label>
+<label>Lushness<input data-param="grassLushness" type="range" min="0" max="1" step=".01"></label>
+<label>Road wetness<input data-param="mudWetness" type="range" min="0" max="1" step=".01"></label>
+<label>Soil moisture<input data-param="gardenMoisture" type="range" min="0" max="1" step=".01"></label>
+<label><input data-setting="showHorizonGrid" type="checkbox">Grid</label>
+<label><input data-setting="wireframe" type="checkbox">Wireframe</label>
+</details>
+<strong>House</strong>
+<label><input id="Garden" type="checkbox" checked>Flower beds &amp; pavers</label>
+<label><input id="Drainage" type="checkbox" checked>Gutters &amp; barrel</label>
+<label><input id="Porch" type="checkbox" checked>Porch &amp; entrance</label>
+<label><input id="Furniture" type="checkbox" checked>Deck furniture</label>
+<label><input id="Parking" type="checkbox" checked>Carport &amp; charger</label>
+<label><input id="ElectricCar" type="checkbox" checked>Electric car</label>
+<hr style="border:0;border-top:1px solid #dddcd4">
+<label><input id="Cedar" type="checkbox" checked>Cedar boards</label>
+<label><input id="WhiteSiding" type="checkbox" checked>White siding</label>
+<label><input id="MetalRoof" type="checkbox" checked>Metal roof</label>
+<label><input id="SolarEquipment" type="checkbox" checked>Solar &amp; equipment</label>
+<label><input id="Windows" type="checkbox" checked>Windows</label>
+<hr style="border:0;border-top:1px solid #dddcd4">
+<label><input id="Structure" type="checkbox" checked>Structure</label>
+<label><input id="Sheathing" type="checkbox" checked>Wall panels</label>
+<label><input id="RoofFrame" type="checkbox" checked>Roof frame</label>
+
+
+<label><input id="Study" type="checkbox" checked>Study backdrop</label>
+
+</section></details></aside>
+<nav aria-label="Camera views">
+<button data-view="beach" aria-pressed="true">Beach</button>
+<button id="travel"><span>Take village road</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+<button data-view="orbit">Farmhouse</button>
+<button data-view="porch">Porch</button>
+<button data-view="parking">Parking</button>
+<button data-view="garden">Garden</button>
+<button data-view="front">Front</button>
+<button data-view="gable">Gable</button>
+<button data-view="plan">Plan</button>
+</nav>
+<footer>Drag to orbit &nbsp; · &nbsp; Scroll or pinch to zoom</footer>
+<script type="module" src="./demo.js"></script>
+</body></html>
